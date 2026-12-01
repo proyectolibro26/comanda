@@ -1120,3 +1120,25 @@ grant execute on function public.taca_vt_metricas(text) to authenticated;
 
 -- 25/11/2026: teléfono de cada persona del equipo.
 alter table public.taca_vt_equipo add column if not exists telefono text;
+
+-- MÖR: metas y gastos personales del mes solo para los dueños.
+create or replace function public.taca_filtrar(d jsonb, p_rol text)
+returns jsonb language sql immutable as $$
+  select case when p_rol = 'dueno' then d else (d - 'cierres' - 'metas') || jsonb_build_object('audit', '[]'::jsonb, 'cierres', '[]'::jsonb) end;
+$$;
+create or replace function public.taca_fusionar_rol(o jsonb, n jsonb, p_rol text)
+returns jsonb language plpgsql immutable as $$
+declare k text; r jsonb := n;
+begin
+  if p_rol = 'dueno' then return n; end if;
+  foreach k in array array['metas','equipo','cierres','descMax','alias','negocio','mesas','baseUrl','tipo','setup','envio'] loop
+    if o ? k then r := jsonb_set(r, array[k], o->k); else r := r - k; end if;
+  end loop;
+  r := jsonb_set(r, '{audit}', coalesce(o->'audit', '[]'::jsonb) || coalesce((
+         select jsonb_agg(x) from jsonb_array_elements(coalesce(n->'audit', '[]'::jsonb)) x
+          where not exists (select 1 from jsonb_array_elements(coalesce(o->'audit', '[]'::jsonb)) y where y->>'id' = x->>'id')), '[]'::jsonb));
+  r := jsonb_set(r, '{cobros}', coalesce(n->'cobros', '[]'::jsonb) || coalesce((
+         select jsonb_agg(y) from jsonb_array_elements(coalesce(o->'cobros', '[]'::jsonb)) y
+          where not exists (select 1 from jsonb_array_elements(coalesce(n->'cobros', '[]'::jsonb)) x where x->>'id' = y->>'id')), '[]'::jsonb));
+  return r;
+end $$;
