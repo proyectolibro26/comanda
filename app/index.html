@@ -12,7 +12,7 @@
 <title>ta-ca — tu local, encendido</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316130F'/%3E%3Crect x='8' y='20' width='48' height='24' rx='12' fill='%23c4f82a'/%3E%3Ccircle cx='44' cy='32' r='8.5' fill='%2316130F'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
-<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href='/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo+Black&family=Allura&display=swap';document.head.appendChild(l)}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href='/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
 <link rel="preload" href="/assets/fonts/inter.woff" as="font" type="font/woff" crossorigin>
 <script src="/assets/js/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -422,6 +422,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .mor-logo{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;color:var(--ink)}
 .mor-logo b{font-family:'Archivo Black',Inter,sans-serif;font-weight:400;font-size:22px;letter-spacing:.08em}
 .mor-logo i{font-family:Allura,cursive;font-style:normal;font-size:17px;color:var(--marca);margin-top:-1px;white-space:nowrap}
+.mor-img{height:46px;width:auto;display:block}html[data-tema=oscuro] .mor-img{filter:invert(1)}
+.lhead .mor-img{height:110px;filter:brightness(0) invert(1)}.cat-hero .mor-img{position:absolute;left:20px;bottom:16px;height:120px;filter:brightness(0) invert(1)}
 .lhead .mor-logo{color:var(--sobre)}.lhead .mor-logo b{font-size:44px}.lhead .mor-logo i{color:var(--sobre);font-size:28px;opacity:.9}
 /* vender (mostrador rápido) */
 .vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
@@ -486,7 +488,7 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 const K='comanda-demo-v2';
 const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
 const MOR_PUB=MOR&&/^\/mor\/carta\/?$/.test(location.pathname);
-const LOGO=MOR?'<span class="mor-logo" role="img" aria-label="MÖR Pastelería y Miga"><b>MÖR</b><i>Pastelería y Miga</i></span>':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
+const LOGO=MOR?'<img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
 const ROLES={
   dueno:{pin:'1234',nombre:'Dueño',tabs:['cierre','salon','caja','tomar','cocina','reservas','stock','carta','clientes','whatsapp','mesas','menu']},
   cajera:{pin:'0000',nombre:'Cajera',tabs:['salon','caja','tomar','cocina','reservas','whatsapp']},
@@ -1252,7 +1254,7 @@ function calc(){
   const platos={};v.forEach(p=>p.items.forEach(i=>{platos[i.id]=platos[i.id]||{nombre:i.nombre,cant:0,ventas:0};platos[i.id].cant+=i.cant;platos[i.id].ventas+=i.precio*i.cant}));
   const porHora={};v.forEach(p=>{const h=new Date(p.ts).getHours();porHora[h]=(porHora[h]||0)+p.total});
   return{v,cobs,porMedio,porCanal,brutas,descuentos,propinas,ventas,pendiente,egresos,saldo,consumo,costoVendido,merma,costoMerma,stockValor,platos,porHora,
-    bajos:S.insumos.filter(i=>i.stock<=i.min),tickets:v.length,ganancia:ventas-costoVendido-costoMerma};
+    bajos:S.insumos.filter(i=>i.min>0&&i.stock<=i.min),tickets:v.length,ganancia:ventas-costoVendido-costoMerma};
 }
 function ingenieria(c){
   const rows=S.platos.map(p=>{const x=c.platos[p.id]||{cant:0,ventas:0};const costo=costoReceta(p.receta);return{p,cant:x.cant,margen:p.precio-costo,pct:p.precio?1-costo/p.precio:0}}).filter(r=>r.p.activo!==false);
@@ -1331,7 +1333,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=S.cobros.filter(c=>!c.anulado).reduce((a,c)=>a+(c.total||0),0);
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
 <div class="vend"><div>
 <div class="vend-cats"><button class="${VCAT?'':'sel'}" data-a="vcat" data-c="">Todo</button>${cats.map(c=>`<button class="${VCAT===c?'sel':''}" data-a="vcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -1345,7 +1347,7 @@ let PUB=null;
 function vCatPub(){
   if(!PUB&&!NB)PUB={err:'La carta no está disponible en este momento.'};
   if(!PUB){PUB={cargando:true};NB.carta(MOR_ID,0).then(r=>{PUB=r?{ok:true,platos:(r.platos||[]).filter(p=>p.precio>0),insumos:r.insumos||[],negocio:r.negocio}:{err:'La carta no está disponible en este momento.'};renderSafe()}).catch(()=>{PUB={err:'Sin conexión. Probá de nuevo en un rato.'};renderSafe()})}
-  const hero=`<div class="cat-hero"><img src="/mor/fotos/vitrina.jpg" alt="Vitrina de MÖR"><span class="mor-logo"><b>MÖR</b><i>Pastelería y Miga</i></span></div>`;
+  const hero=`<div class="cat-hero"><img src="/mor/fotos/vitrina.jpg" alt="Vitrina de MÖR"><img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301"></div>`;
   if(!PUB.ok)return`<div class="cat-pub">${hero}<p class="muted">${PUB.err?esc(PUB.err):'Cargando la carta…'}</p></div>`;
   const stk=id=>{const i=PUB.insumos.find(x=>x.id===id);return i?i.stock:null};
   const agot=p=>{const k=Object.keys(p.receta||{});return k.length===1&&String(k[0]).startsWith('pt-')&&stk(k[0])!==null&&stk(k[0])<=0};
@@ -1454,7 +1456,7 @@ ${x.pts?`<div class="row"><span>⭐ Puntos usados</span><span>−${fmt(x.pts)}</
 /* stock y compras */
 function sugerido(i){const q=Math.max(i.min*3-i.stock,i.min);return i.u==='u'?Math.ceil(q):Math.ceil(q*10)/10}
 function vStock(){
-  const dueno=rol==='dueno',bajos=S.insumos.filter(i=>i.stock<=i.min),tv=S.insumos.reduce((a,i)=>a+i.stock*i.costo,0);
+  const dueno=rol==='dueno',bajos=S.insumos.filter(i=>i.min>0&&i.stock<=i.min),tv=S.insumos.reduce((a,i)=>a+i.stock*i.costo,0);
   const porProv={};bajos.forEach(i=>{(porProv[i.prov]=porProv[i.prov]||[]).push(i)});
   return`<div class="ptitle"><div><h1>Stock y compras</h1><small>Cada plato vendido descuenta los insumos de su receta (con sus modificadores). La carta marca "agotado" sola.</small></div>${dueno?`<div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Cargar factura con IA</label><button class="ghost" data-a="impAbrir" data-t="insumos">Importar Excel</button></div>`:''}</div>
 ${dueno&&'Notification' in window&&Notification.permission==='default'&&ls('taca-avisos-stock')!=='off'?'<div class="ia-banner" style="cursor:default"><span class="ia-ic">'+ico('stock')+'</span><span><b>¿Te avisamos cuando algo se agota?</b><small>Te llega una notificación cuando un plato se queda sin stock o un insumo baja del mínimo, aunque ta-ca esté cerrado.</small></span><button class="ia-go" data-a="avisosPedir" style="border:0;cursor:pointer">Activar</button></div>':''}
@@ -2089,7 +2091,7 @@ const A={
 <div class="inline"><label>Stock inicial<input name="stock" inputmode="decimal" value="0"></label><label>Stock mínimo<input name="min" inputmode="decimal" value="0"></label></div>
 <label>Proveedor<select name="prov">${S.proveedores.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}</select></label>
 <div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Crear</button></div></form>`)},
-  copiarPedidoProv(b){const pv=prov(b.dataset.p)||{nombre:''},l=S.insumos.filter(i=>i.stock<=i.min&&i.prov===b.dataset.p);
+  copiarPedidoProv(b){const pv=prov(b.dataset.p)||{nombre:''},l=S.insumos.filter(i=>i.min>0&&i.stock<=i.min&&i.prov===b.dataset.p);
     copiar(`Hola ${pv.nombre}! Te hago un pedido para ${S.negocio}:\n${l.map(i=>`• ${num(sugerido(i))} ${i.u} de ${i.nombre}`).join('\n')}\n¡Gracias!`,'Pedido copiado ✓ — pegalo en el WhatsApp del proveedor')},
   editPlato(b){const p=b.dataset.id?plato(b.dataset.id):null;
     E=p?{id:p.id,foto:p.foto||'',nombre:p.nombre,cat:p.cat,area:p.area||'cocina',precio:p.precio,desc:p.desc,alias:p.alias.join(', '),receta:Object.entries(p.receta).map(([ins,cant])=>({ins,cant})),mods:p.mods.map(m=>({...m}))}
@@ -2614,12 +2616,12 @@ Object.assign(A,IA_ACC);
 /* ---------- compra desde la foto de la factura (IA) ---------- */
 let FAC=null;
 function facDesdeIA(d){const usados=new Set();
-  FAC={prov:String(d.proveedor||'').slice(0,60),num:String(d.numero||'').slice(0,40),fecha:String(d.fecha||'').slice(0,20),avisos:d.avisos||'',
+  FAC={gasto:MOR,prov:String(d.proveedor||'').slice(0,60),num:String(d.numero||'').slice(0,40),fecha:String(d.fecha||'').slice(0,20),avisos:d.avisos||'',
     rows:(d.items||[]).slice(0,80).map(it=>{const ok=it.insumo_id&&insumo(it.insumo_id)&&!usados.has(it.insumo_id);if(ok)usados.add(it.insumo_id);
       const cant=Math.max(0,+it.cantidad_insumo||+it.cantidad||0),tot=Math.max(0,Math.round(+it.total||0));
       return{desc:String(it.descripcion||'').slice(0,80),ins:ok?it.insumo_id:'nuevo',u:['u','kg','l'].includes(it.unidad_insumo)?it.unidad_insumo:'u',cant:Math.round(cant*1000)/1000,costo:cant>0?Math.round(tot/cant):0,factura:`${num(+it.cantidad||0)} ${String(it.unidad||'').slice(0,12)}`}})};
   const pv=(S.proveedores||[]).find(x=>impNorm(x.nombre)===impNorm(FAC.prov)||(FAC.prov&&impNorm(FAC.prov).includes(impNorm(x.nombre))));FAC.provId=pv?pv.id:(FAC.prov?'nuevo':'')}
-function vFactura(){if(!FAC)return'';const r=FAC.rows,tot=r.filter(x=>x.ins!=='no').reduce((a,x)=>a+x.cant*x.costo,0);
+function vFactura(){if(!FAC)return'';const r=FAC.rows,tot=r.filter(x=>x.ins!=='no').reduce((a,x)=>a+x.cant*x.costo,0),totG=r.reduce((a,x)=>a+x.cant*x.costo,0);
   const opt=x=>`<option value="no" ${x.ins==='no'?'selected':''}>No cargar</option><option value="nuevo" ${x.ins==='nuevo'?'selected':''}>+ Crear insumo nuevo</option>${S.insumos.map(i=>`<option value="${i.id}" ${x.ins===i.id?'selected':''}>${esc(i.nombre)} (${i.u})</option>`).join('')}`;
   return`<h2>Revisá la compra</h2><p class="muted" style="margin-top:0;font-size:14px">Leída con IA${FAC.num?' · comprobante '+esc(FAC.num):''}${FAC.fecha?' · '+esc(FAC.fecha):''}. Fijate que cada producto vaya al insumo correcto y que las cantidades estén en su unidad.</p>
 ${FAC.avisos?`<p class="chip warn" style="white-space:normal;margin:0 0 10px">${esc(FAC.avisos)}</p>`:''}
@@ -2628,9 +2630,12 @@ ${FAC.avisos?`<p class="chip warn" style="white-space:normal;margin:0 0 10px">${
 ${r.map((x,i)=>{const ins=x.ins!=='no'&&x.ins!=='nuevo'?insumo(x.ins):null,u=ins?ins.u:x.u;return`<tr class="${x.ins==='no'?'off':''}"><td><b>${esc(x.desc)}</b><small>${esc(x.factura)}</small></td><td><select data-fac="ins" data-i="${i}">${opt(x)}</select>${x.ins==='nuevo'?`<select data-fac="u" data-i="${i}" style="margin-top:4px">${['u','kg','l'].map(k=>`<option ${x.u===k?'selected':''}>${k}</option>`).join('')}</select>`:''}</td>
 <td class="n"><input data-fac="cant" data-i="${i}" inputmode="decimal" value="${num(x.cant)}" style="width:80px;text-align:right"> ${u}</td><td class="n"><input data-fac="costo" data-i="${i}" inputmode="decimal" value="${x.costo}" style="width:100px;text-align:right"><small>${ins&&ins.costo?'antes '+fmt(ins.costo):''}</small></td></tr>`}).join('')}</tbody></table></div>
 <p style="margin:12px 0 0;font-size:14px">Total de la compra: <b>${fmt(tot)}</b> · ${r.filter(x=>x.ins!=='no').length} producto${r.filter(x=>x.ins!=='no').length===1?'':'s'} suman stock.</p>
-<div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="facOk" ${r.some(x=>x.ins!=='no'&&x.cant>0)?'':'disabled'}>Sumar al stock</button></div>`}
+<label class="chk" style="margin-top:12px"><input type="checkbox" data-fac="gasto" ${FAC.gasto?'checked':''}> Anotar ${fmt(totG)} como gasto de hoy en la caja</label>
+<p class="muted" style="font-size:13px;margin:4px 0 0">Si es un pago (luz, alquiler, una cuota), poné cada renglón en «No cargar» y dejá tildado el gasto.</p>
+<div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="facOk" ${r.some(x=>x.ins!=='no'&&x.cant>0)||(FAC.gasto&&totG>0)?'':'disabled'}>${r.some(x=>x.ins!=='no'&&x.cant>0)?'Guardar compra':'Guardar gasto'}</button></div>`}
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.fac;if(!k||!FAC)return;
   if(k==='provId'){FAC.provId=t.value;return}
+  if(k==='gasto'){FAC.gasto=t.checked;modal(vFactura(),true);return}
   const x=FAC.rows[+t.dataset.i];if(!x)return;if(k==='ins')x.ins=t.value;else if(k==='u')x.u=t.value;else if(k==='cant')x.cant=Math.max(0,pdec(t.value)||0);else if(k==='costo')x.costo=Math.max(0,pnum(t.value)||0);
   modal(vFactura(),true)});
 const FAC_ACC={
@@ -2640,8 +2645,9 @@ const FAC_ACC={
     FAC.rows.forEach(x=>{if(x.ins==='no'||!(x.cant>0))return;let i;
       if(x.ins==='nuevo'){i={id:impSlug(x.desc,ids),nombre:x.desc.slice(0,60),u:x.u,stock:0,costo:x.costo,min:0,prov:provId||''};S.insumos.push(i)}else i=insumo(x.ins);
       if(!i)return;i.stock=r3(i.stock+x.cant);if(x.costo>0)i.costo=x.costo;if(provId&&!i.prov)i.prov=provId;n++;tot+=x.cant*x.costo});
+    if(FAC.gasto){const g=Math.round(FAC.rows.reduce((a,x)=>a+x.cant*x.costo,0));if(g>0){const c=`${n?'Compra':'Pago'} ${(prov(provId)||{}).nombre||FAC.prov||''} ${FAC.num?'· '+FAC.num:''}`.replace(/\s+/g,' ').trim();S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:c+' (boleta con IA)',monto:g,ts:Date.now(),por:yo()});audit('Egreso',c,g)}}
     audit('Compra',`Factura ${FAC.num||''} ${(prov(provId)||{}).nombre||FAC.prov||''}: ${n} productos (cargada con IA)`.replace(/\s+/g,' '),tot);
-    FAC=null;STK.base=null;save();closeModal();render();toast(`Listo: ${n} producto${n===1?'':'s'} sumado${n===1?'':'s'} al stock`)}
+    FAC=null;STK.base=null;save();closeModal();render();toast(n?`Listo: ${n} producto${n===1?'':'s'} sumado${n===1?'':'s'} al stock`:'Gasto anotado ✓')}
 };
 
 /* ---------- avisos de stock: se agota un plato o queda poco de un insumo ---------- */
