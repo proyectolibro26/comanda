@@ -2,7 +2,7 @@
 //   GET                                   → { clave } pública para suscribir el navegador
 //   POST { accion:'suscribir', local, sub }   guarda este equipo para recibir avisos del local
 //   POST { accion:'quitar', endpoint }
-//   POST { accion:'avisar', local, titulo, avisos:[{clave,texto}], excepto }   avisa a los equipos del local
+//   POST { accion:'avisar', local, titulo, tipo:'stock'|'venta', url:'/app'|'/mor', avisos:[{clave,texto}], excepto }   avisa a los equipos del local
 //   POST { accion:'prueba', local }
 // Quién: sesión de Supabase de un miembro del local (Authorization: Bearer …) o un equipo vinculado (x-equipo: token).
 const crypto = require('crypto');
@@ -74,7 +74,9 @@ const handler = async (req, res) => {
       await sb('POST', 'taca_push_avisos?on_conflict=local_id,clave', nuevos.map(a => ({ local_id: local, clave: a.clave, ts: new Date().toISOString() })), 'resolution=merge-duplicates,return=minimal');
       const titulo = String(b.titulo || 'Aviso de stock').slice(0, 60);
       const cuerpo = nuevos.map(a => a.texto).join('\n');
-      const r = await mandar(local, { titulo, cuerpo, tag: 'taca-stock', url: '/app' }, String(b.excepto || ''));
+      const venta = b.tipo === 'venta';
+      const url = b.url === '/mor' ? '/mor' : '/app';
+      const r = await mandar(local, { titulo, cuerpo, tag: venta ? 'taca-venta-' + nuevos[0].clave : 'taca-stock', url }, venta ? '' : String(b.excepto || ''));
       return res.status(200).json(Object.assign({ ok: true }, r));
     }
     return res.status(400).json({ error: 'Acción inválida' });

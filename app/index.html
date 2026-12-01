@@ -12,7 +12,7 @@
 <title>ta-ca — tu local, encendido</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316130F'/%3E%3Crect x='8' y='20' width='48' height='24' rx='12' fill='%23c4f82a'/%3E%3Ccircle cx='44' cy='32' r='8.5' fill='%2316130F'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
-<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});try{document.documentElement.dataset.tema=localStorage.getItem('taca-tema')||'oscuro'}catch(e){document.documentElement.dataset.tema='oscuro'}</script>
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href='/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Archivo+Black&family=Allura&display=swap';document.head.appendChild(l)}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
 <link rel="preload" href="/assets/fonts/inter.woff" as="font" type="font/woff" crossorigin>
 <script src="/assets/js/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -406,11 +406,51 @@ html[data-tema=oscuro] .wachips{background:#1f2c34}
 html[data-tema=oscuro] .wachips button{background:#2a3942;color:#e9edef;border-color:#2a3942}
 html[data-tema=oscuro] .wa-h{background:#202c33}
 .phone ::selection{background:#c4f82a;color:#0b1120}
+
+/* ---------- MÖR Pastelería y Miga ---------- */
+html[data-marca=mor]{--acc:#A8385A;--accd:#8E2C4A;--marca:#C94F6D;--grad:#C94F6D;--sobre:#FFFFFF;--hdr:#3B1F24;
+  --bg:#FBF7F5;--surface:#FFFFFF;--card:#FFFFFF;--soft:#F8EEF0;--input:#FFFFFF;--line:#EEDFE2;--line2:#F4E9EB;--line3:#DCC4C9;--chip:#F6E8EB;--ink:#3B1F24;--muted:#7E5F65;--acc2:#FBE8EC}
+html[data-marca=mor][data-tema=oscuro]{--acc:#F2A7B8;--accd:#F6BFCB;--marca:#F2A7B8;--grad:#F2A7B8;--sobre:#2A1418;
+  --bg:#17100F;--surface:#1F1615;--card:#241A19;--soft:#2C201F;--input:#1C1413;--line:#3A2A29;--line2:#2E2221;--line3:#4A3634;--chip:#33252A;--ink:#F6E9EB;--muted:#BFA6AB;--acc2:rgba(242,167,184,.14)}
+html[data-marca=mor] ::selection{background:#F6D6DA;color:#3B1F24}
+html[data-marca=mor]:not([data-tema=oscuro]) button.primary,html[data-marca=mor]:not([data-tema=oscuro]) a.btn.primary,html[data-marca=mor]:not([data-tema=oscuro]) button.sel{border-color:#B8435F}
+html[data-marca=mor] .btn-ia,html[data-marca=mor] .ia-banner .ia-ic,html[data-marca=mor] .ia-banner .ia-go,html[data-marca=mor] .cli-h select{background:var(--grad)!important;color:var(--sobre)!important;border-color:transparent!important}
+html[data-marca=mor] .btn-ia .ico,html[data-marca=mor] .ia-banner .ia-ic .ico{color:var(--sobre)}
+html[data-marca=mor] .ia-banner{border-color:color-mix(in srgb,var(--marca) 60%,transparent);background:var(--acc2)}
+html[data-marca=mor] .kpi.hi small{color:color-mix(in srgb,var(--sobre) 75%,transparent)}
+html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)}
+.mor-logo{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;color:var(--ink)}
+.mor-logo b{font-family:'Archivo Black',Inter,sans-serif;font-weight:400;font-size:22px;letter-spacing:.08em}
+.mor-logo i{font-family:Allura,cursive;font-style:normal;font-size:17px;color:var(--marca);margin-top:-1px;white-space:nowrap}
+.lhead .mor-logo{color:var(--sobre)}.lhead .mor-logo b{font-size:44px}.lhead .mor-logo i{color:var(--sobre);font-size:28px;opacity:.9}
+/* vender (mostrador rápido) */
+.vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
+.vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
+.vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
+.vp{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:14px;min-height:96px;transition-property:scale,box-shadow;transition-duration:.12s;transition-timing-function:ease-out}
+.vp:active{scale:.96}.vp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--soft)}
+.vp .vp-t{padding:10px 12px;display:flex;flex-direction:column;gap:3px}.vp b{font-size:14px;line-height:1.25}.vp .price{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.vp.off{opacity:.5}.vp .vp-n{position:absolute;top:8px;right:8px;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:var(--grad);color:var(--sobre);font-weight:800;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.vp .vp-s{font-size:12px;color:var(--muted)}
+.vcart{position:sticky;top:12px}.vcart .row{align-items:center}.vcart .tot{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.vcart .ln{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}.vcart .ln span{flex:1;min-width:0}.vcart .ln button{min-width:36px;padding:6px}
+@media(max-width:860px){.vend{grid-template-columns:minmax(0,1fr)}.vend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vcart{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));top:auto;z-index:5;padding:12px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.12)}.vcart.vacio{display:none}.vcart .lns{max-height:20vh;overflow:auto}.vcart h3{font-size:15px}.vcart .tot{font-size:22px}}
+/* catálogo público */
+.cat-pub{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.cat-hero{border-radius:20px;overflow:hidden;position:relative;margin-bottom:18px;background:#3B1F24}
+.cat-hero img{width:100%;height:220px;object-fit:cover;display:block;opacity:.55}
+.cat-hero .mor-logo{position:absolute;left:22px;bottom:18px;color:#fff}.cat-hero .mor-logo b{font-size:52px}.cat-hero .mor-logo i{color:#F6D6DA;font-size:32px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.cat-it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.cat-it img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cat-it .ph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--soft);color:var(--marca);font-family:'Archivo Black',sans-serif;font-size:28px;letter-spacing:.08em}
+.cat-it div{padding:12px 14px}.cat-it b{display:block}.cat-it .price{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.cat-pub h2.cat{margin:26px 0 12px;font-size:20px}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="t-salon" viewBox="0 0 24 24"><path d="M3 9h18M5 9v11M19 9v11M8 9V5h8v4M8 15h8"/></symbol>
+<symbol id="t-vender" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
 <symbol id="t-caja" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h10v5M7 15h3M14 15h3"/></symbol>
 <symbol id="t-tomar" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></symbol>
 <symbol id="t-cocina" viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 1.5-7.7 4 4 0 0 1 7 0A4 4 0 1 1 17 14v6H7z"/><path d="M7 17h10"/></symbol>
@@ -444,14 +484,18 @@ html[data-tema=oscuro] .wa-h{background:#202c33}
 <script src="../nucleo.js"></script>
 <script>
 const K='comanda-demo-v2';
-const LOGO='<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
+const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
+const MOR_PUB=MOR&&/^\/mor\/carta\/?$/.test(location.pathname);
+const LOGO=MOR?'<span class="mor-logo" role="img" aria-label="MÖR Pastelería y Miga"><b>MÖR</b><i>Pastelería y Miga</i></span>':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
 const ROLES={
   dueno:{pin:'1234',nombre:'Dueño',tabs:['cierre','salon','caja','tomar','cocina','reservas','stock','carta','clientes','whatsapp','mesas','menu']},
   cajera:{pin:'0000',nombre:'Cajera',tabs:['salon','caja','tomar','cocina','reservas','whatsapp']},
   mozo:{pin:'2222',nombre:'Mozo',tabs:['salon','tomar','cocina','reservas']},
   cocina:{pin:'1111',nombre:'Cocina',tabs:['cocina','stock']}
 };
-const TABS={reservas:'Reservas',cierre:'Cierre y reportes',salon:'Salón',caja:'Caja',tomar:'Tomar pedido',cocina:'Cocina y barra',stock:'Stock y compras',carta:'Carta y recetas',clientes:'Clientes',whatsapp:'WhatsApp',mesas:'Ajustes, equipo y QR',menu:'Vista cliente'};
+if(MOR){ROLES.dueno.tabs=['vender','caja','cierre','stock','carta','clientes','mesas'];ROLES.cajera.tabs=['vender','caja','stock'];ROLES.mozo.tabs=['vender','caja'];ROLES.cocina.tabs=['stock','vender']}
+const TABS={vender:'Vender',reservas:'Reservas',cierre:'Cierre y reportes',salon:'Salón',caja:'Caja',tomar:'Tomar pedido',cocina:'Cocina y barra',stock:'Stock y compras',carta:'Carta y recetas',clientes:'Clientes',whatsapp:'WhatsApp',mesas:'Ajustes, equipo y QR',menu:'Vista cliente'};
+if(MOR){TABS.mesas='Ajustes y equipo';TABS.carta='Productos y recetas';TABS.stock='Stock y producción';TABS.caja='Caja y ventas del día'}
 const ico=(n,c)=>`<svg class="ico${c?' '+c:''}" aria-hidden="true"><use href="#t-${n}"/></svg>`;
 const AREA={cocina:'🍳 Cocina',barra:'🍺 Barra'};
 
@@ -961,6 +1005,7 @@ async function despuesDeEntrar(){
   try{AUTH.locales=await NB.misLocales()}catch(e){AUTH.locales=[];toast(errMsg(e),1)}
   const pend=ls('taca-pendiente');
   if(pend&&!AUTH.locales.length){ls('taca-pendiente',null);return crearLocalNube(pend)}
+  if(MOR&&AUTH.locales.some(l=>l.id===MOR_ID))return elegirLocal(MOR_ID);
   if(AUTH.locales.length===1&&!pend)return elegirLocal(AUTH.locales[0].id);
   renderSafe();
 }
@@ -1073,7 +1118,7 @@ function vCargando(t){return`<div class="login"><div class="card"><div class="lh
 
 /* asistente de primeros pasos */
 function vBienvenida(){
-  W=W||{paso:1,equipo:[]};const p=W.paso,pasos=['Tu local','Tu PIN','Tu carta','Tu equipo'];
+  W=W||(MOR?{paso:2,equipo:[],tipoOk:true}:{paso:1,equipo:[]});const p=W.paso,pasos=['Tu local','Tu PIN','Tu carta','Tu equipo'];
   const barra=`<div style="display:flex;gap:6px;margin:14px 0 18px">${pasos.map((t,i)=>`<div style="flex:1;text-align:center;font-size:12px;font-weight:600;color:${i+1<=p?'var(--accd)':'var(--muted)'}"><div style="height:5px;border-radius:3px;background:${i+1<=p?'var(--acc)':'var(--line)'};margin-bottom:5px"></div>${t}</div>`).join('')}</div>`;
   let c='';
   if(p===1&&!W.tipoOk)c=`<h2>¿Qué tipo de local tenés?</h2><p class="muted" style="margin-top:0">Así te armamos la carta de ejemplo, las mesas y el delivery para arrancar. Después cambiás lo que quieras.</p>
@@ -1083,7 +1128,8 @@ function vBienvenida(){
 <label>Alias para transferencias (opcional)<input name="alias" value="${esc(S.alias||'')}" placeholder="ej: mi.local.mp"></label><button class="primary">Seguir →</button></form>`;
   if(p===2)c=`<h2>Tu PIN de dueño</h2><p class="muted" style="margin-top:0">Con este PIN entrás vos en cualquier equipo del local. Ves todo, incluido el saldo de caja.</p><form data-f="w2"><label>Tu nombre<input name="nombre" value="${esc(W.nombre||'')}" required></label>
 <div class="inline"><label>PIN (4 a 6 números)<input name="pin" type="text" inputmode="numeric" class="pin" autocomplete="off" pattern="[0-9]{4,6}" required autocomplete="off"></label><label>Repetilo<input name="pin2" type="text" inputmode="numeric" class="pin" autocomplete="off" required autocomplete="off"></label></div><div class="btns"><button type="button" class="ghost" data-a="wPaso" data-p="1">← Volver</button><button class="primary">Seguir →</button></div></form>`;
-  if(p===3)c=`<h2>Tu carta</h2><p class="muted" style="margin-top:0">Después podés cambiar todo en <b>Carta y recetas</b>.</p>
+  if(p===3&&MOR)c=`<h2>Productos de MÖR</h2><p class="muted" style="margin-top:0">Ya están cargados los ${S.platos.length} productos del Excel con sus precios, y ${S.insumos.length} materias primas. Los cambiás cuando quieras en <b>Productos y recetas</b>.</p><div class="btns"><button class="ghost" data-a="wPaso" data-p="2">← Volver</button><button class="primary" data-a="wPaso" data-p="4">Seguir →</button></div>`;
+  else if(p===3)c=`<h2>Tu carta</h2><p class="muted" style="margin-top:0">Después podés cambiar todo en <b>Carta y recetas</b>.</p>
 <div style="display:grid;gap:10px"><button class="mesa-c" style="min-height:0" data-a="wCarta" data-c="ejemplo"><b>Empezar con una carta de ejemplo${S.tipo&&S.tipo!=='Otro'?' de '+esc((S.tipo==='Rotisería'?'rotisería':S.tipo.toLowerCase())):''}</b><small>${esc(cartaEjemplo(S.tipo).platos.map(x=>x.nombre).slice(0,5).join(', '))} y más, con sus recetas e insumos. Editás precios y sacás lo que no va.</small></button>
 <button class="mesa-c" style="min-height:0" data-a="wImportar"><b>Sacarle una foto a mi carta</b><small>La IA pasa tus platos y precios desde una foto o un PDF. También sirve el Excel de Fudo u otro sistema.</small></button>
 <button class="mesa-c" style="min-height:0" data-a="wCarta" data-c="vacia"><b>Empezar con la carta vacía</b><small>Cargás tus platos e insumos desde cero.</small></button></div><div class="btns"><button class="ghost" data-a="wPaso" data-p="2">← Volver</button></div>`;
@@ -1190,7 +1236,7 @@ function registrarCobro(peds,o){
   peds.forEach(p=>{p.cobrado=true;p.cobroId=c.id;p.pideCuenta=false});
   S.cobros.push(c);
   if(c.descuento>0)audit('Descuento',`${c.grupo}: ${c.descPct}%`,c.descuento);
-  save();return c;
+  save();avisoVenta(c,peds);return c;
 }
 function calc(){
   const v=S.pedidos.filter(p=>!p.anulado),cobs=S.cobros.filter(c=>!c.anulado);
@@ -1227,19 +1273,19 @@ function badge(t){
   if(t==='cocina')n=S.pedidos.filter(p=>!p.anulado&&p.estado==='nuevo').length;
   if(t==='caja')n=grupos().filter(g=>g.cuenta).length;
   if(t==='salon')n=S.llamados.length+grupos().filter(g=>g.cuenta&&g.key[0]==='m').length;
-  if(t==='stock')n=S.insumos.filter(i=>i.stock<=i.min).length;
+  if(t==='stock')n=S.insumos.filter(i=>i.min>0&&i.stock<=i.min).length;
   return n?`<span class="b">${n}</span>`:'';
 }
 function botonTema(f){const o=document.documentElement.dataset.tema!=='claro';return`<button class="tema${f?' tema-flot':''}" data-a="tema" title="${o?'Pasar a modo claro':'Pasar a modo oscuro'}" aria-label="${o?'Pasar a modo claro':'Pasar a modo oscuro'}">${o?ico('sol'):ico('luna')}</button>`}
-const CORTO={salon:'Salón',caja:'Caja',tomar:'Pedido',cocina:'Cocina',cierre:'Cierre',reservas:'Reservas',stock:'Stock',carta:'Carta',clientes:'Clientes',whatsapp:'WhatsApp',mesas:'Ajustes',menu:'Vista'};
-const PRIORIDAD=['salon','caja','tomar','cocina','cierre','stock','reservas','carta','clientes','whatsapp','mesas','menu'];
+const CORTO={vender:'Vender',salon:'Salón',caja:'Caja',tomar:'Pedido',cocina:'Cocina',cierre:'Cierre',reservas:'Reservas',stock:'Stock',carta:'Carta',clientes:'Clientes',whatsapp:'WhatsApp',mesas:'Ajustes',menu:'Vista'};
+const PRIORIDAD=['vender','salon','caja','tomar','cocina','cierre','stock','reservas','carta','clientes','whatsapp','mesas','menu'];
 let MAS=false,TAB_ANT=null;
 const icoTab=t=>ico(t);
 function tabsAbajo(){const ts=ROLES[rol].tabs;return PRIORIDAD.filter(t=>ts.includes(t)).slice(0,4)}
 const esApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const puedeInstalar=()=>!esApp()&&(!!window.__instalar||esIOS()||/android/i.test(navigator.userAgent));
-function botonInstalar(c){return puedeInstalar()?`<button class="${c||'instalar'}" data-a="instalar">${ico('bajar')} Instalar ta-ca en este celular</button>`:''}
+function botonInstalar(c){return puedeInstalar()?`<button class="${c||'instalar'}" data-a="instalar">${ico('bajar')} Instalar ${MOR?'MÖR':'ta-ca'} en este equipo</button>`:''}
 function bnav(){const ab=tabsAbajo(),resto=ROLES[rol].tabs.filter(t=>!ab.includes(t)),masOn=MAS||resto.includes(tab);
   const bm=resto.reduce((a,t)=>a+(+(badge(t).replace(/\D/g,''))||0),0);
   return`<div class="bnav" role="navigation" aria-label="Menú">${ab.map(t=>`<button class="${t===tab&&!MAS?'on':''}" data-a="tab" data-t="${t}"><span class="i">${icoTab(t)}${badge(t)}</span><span class="l">${CORTO[t]}</span></button>`).join('')}
@@ -1276,6 +1322,37 @@ ${full?`<p class="staff">Pedidos con ${LOGO} · <a href="#" data-a="salirCliente
 }
 function vMenu(){return`<div class="ptitle"><div><h1>Vista cliente</h1><small>Así ve la carta quien escanea el QR. Los pedidos van directo a cocina o barra y la venta queda registrada en caja.</small></div>
 <label style="width:160px;margin:0">Simular mesa<select data-set="mesaSim">${Array.from({length:S.mesas},(_,i)=>`<option value="${i+1}" ${C.mesa===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>${vCliente('preview')}`}
+/* MÖR: venta rápida de mostrador */
+let VCAT='';
+function stockDe(p){const e=Object.keys(p.receta||{});return e.length===1&&insumo(e[0])&&insumo(e[0]).u==='u'?insumo(e[0]):null}
+function vVender(){
+  const ps=activos(),cats=[...new Set(ps.map(p=>p.cat))];if(VCAT&&!cats.includes(VCAT))VCAT='';
+  const ver=VCAT?ps.filter(p=>p.cat===VCAT):ps;
+  const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
+  const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
+  const hoyV=S.cobros.filter(c=>!c.anulado).reduce((a,c)=>a+(c.total||0),0);
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
+<div class="vend"><div>
+<div class="vend-cats"><button class="${VCAT?'':'sel'}" data-a="vcat" data-c="">Todo</button>${cats.map(c=>`<button class="${VCAT===c?'sel':''}" data-a="vcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+<div class="vend-grid">${ver.map(p=>{const st=stockDe(p),c=enCarro(p.id);
+  return`<button class="vp card" data-a="vmas" data-id="${p.id}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:''}${c?`<span class="vp-n">${c}</span>`:''}<span class="vp-t"><b>${esc(p.nombre)}</b><span class="price">${fmt(p.precio)}</span>${st?`<span class="vp-s">${st.stock>0?'Quedan '+r3(st.stock):'Sin stock cargado'}</span>`:''}</span></button>`}).join('')||'<p class="muted">No hay productos activos. Cargalos en Productos y recetas.</p>'}</div></div>
+<div class="card vcart${n?'':' vacio'}"><div class="row"><h3 style="margin:0">Venta</h3>${n?'<button class="small ghost" data-a="vvaciar">Vaciar</button>':''}</div>
+<div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);return`<div class="ln"><span>${esc(x.p.nombre)}<br><small class="muted">${fmt(x.precio)} c/u</small></span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
+<div class="row" style="margin-top:10px"><span class="muted">${n} producto${n===1?'':'s'}</span><span class="tot">${fmt(tot)}</span></div>
+<button class="primary" style="width:100%;margin-top:10px;padding:14px;font-size:17px" data-a="vcobrar" ${n?'':'disabled'}>Cobrar ${n?fmt(tot):''}</button></div></div>`}
+let PUB=null;
+function vCatPub(){
+  if(!PUB&&!NB)PUB={err:'La carta no está disponible en este momento.'};
+  if(!PUB){PUB={cargando:true};NB.carta(MOR_ID,0).then(r=>{PUB=r?{ok:true,platos:(r.platos||[]).filter(p=>p.precio>0),insumos:r.insumos||[],negocio:r.negocio}:{err:'La carta no está disponible en este momento.'};renderSafe()}).catch(()=>{PUB={err:'Sin conexión. Probá de nuevo en un rato.'};renderSafe()})}
+  const hero=`<div class="cat-hero"><img src="/mor/fotos/vitrina.jpg" alt="Vitrina de MÖR"><span class="mor-logo"><b>MÖR</b><i>Pastelería y Miga</i></span></div>`;
+  if(!PUB.ok)return`<div class="cat-pub">${hero}<p class="muted">${PUB.err?esc(PUB.err):'Cargando la carta…'}</p></div>`;
+  const stk=id=>{const i=PUB.insumos.find(x=>x.id===id);return i?i.stock:null};
+  const agot=p=>{const k=Object.keys(p.receta||{});return k.length===1&&String(k[0]).startsWith('pt-')&&stk(k[0])!==null&&stk(k[0])<=0};
+  const cats=[...new Set(PUB.platos.map(p=>p.cat))];
+  return`<div class="cat-pub">${hero}<p class="muted" style="margin:0 0 6px">Precios actualizados. Consultá por tortas enteras y pedidos especiales.</p>
+${cats.map(c=>`<h2 class="cat">${esc(c)}</h2><div class="cat-grid">${PUB.platos.filter(p=>p.cat===c).map(p=>`<div class="cat-it">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`:''}<div><b>${esc(p.nombre)}</b>${p.desc?`<small class="muted">${esc(p.desc)}</small><br>`:''}<span class="price">${fmt(p.precio)}</span></div></div>`).join('')}</div>`).join('')}
+<p class="muted" style="margin-top:30px;font-size:13px;text-align:center">MÖR · Pastelería y Miga</p></div>`}
 function vTomar(){return`<div class="ptitle"><div><h1>Tomar pedido</h1><small>Para el mozo desde el celular: ve el stock en vivo, elige la mesa y manda a cocina y barra.</small></div></div>${vCliente('mozo')}`}
 
 /* salón */
@@ -1842,7 +1919,7 @@ function vMesas(){
 <label>Alias para transferencias<input data-set="alias" value="${esc(S.alias)}"></label></section>
 ${vCuenta()}${vEquipos()}${vCobroMP()}${vArca()}${vAvisosStock()}${(!rol||rol==='dueno')?`<section class="card"><h2>Traer tus datos de otro sistema</h2><p class="muted" style="margin-top:0">¿Venís de Fudo, de otro sistema o tenés todo en una planilla? Subí el Excel o CSV con tu carta, tus insumos o tus clientes y lo pasamos solo.</p><div class="btns"><button data-a="impAbrir" data-t="carta">Importar carta</button><button data-a="impAbrir" data-t="insumos">Importar insumos</button><button data-a="impAbrir" data-t="clientes">Importar clientes</button></div></section><section class="card"><h2>Planos y mesas</h2><p class="muted" style="margin-top:0">Dibujá tu salón con las mesas redondas, cuadradas o largas, la barra y las zonas.</p><div class="btns"><button data-a="plIr">Editar plano del salón</button></div></section><section class="card"><h2>💾 Copia de tus datos</h2><p class="muted" style="margin-top:0">Descargá una copia de la carta, el stock, los clientes y las ventas de este local para guardarla vos. Además, Roman Web hace una copia de seguridad automática todas las noches.</p><div class="btns"><button data-a="copiaDatos">⬇ Descargar copia</button></div></section>`:''}${vEquipo()}${vImpresora()}${modoDemo()?'':'<!--'}<section class="card"><h2>Demo</h2><p class="muted" style="margin-top:0">La demo arranca con un día de ejemplo: mesas ocupadas, pedidos en cocina y barra, cobros y reservas. Podés sumar más ventas o volver al inicio.</p><div class="btns"><button data-a="demoVentas">Cargar ventas de ejemplo</button><button class="bad" data-a="reset">Reiniciar demo</button></div></section>${modoDemo()?'':'-->'}</div>`;
 }
-const V={reservas:vReservas,cierre:vCierre,salon:vSalon,caja:vCaja,tomar:vTomar,cocina:vCocina,stock:vStock,carta:vCarta,clientes:vClientes,whatsapp:vWhatsapp,mesas:vMesas,menu:vMenu};
+const V={vender:vVender,reservas:vReservas,cierre:vCierre,salon:vSalon,caja:vCaja,tomar:vTomar,cocina:vCocina,stock:vStock,carta:vCarta,clientes:vClientes,whatsapp:vWhatsapp,mesas:vMesas,menu:vMenu};
 
 function render(){
   const app=$('#app');document.body.classList.remove('con-bnav');render2();const tf=document.getElementById('temaflot');if(tf)tf.remove();
@@ -1853,6 +1930,7 @@ function render(){
 }
 function render2(){
   const app=$('#app');
+  if(MOR_PUB){app.innerHTML=vCatPub();return}
   if(pantallaMode&&(modoDemo()||SY.base)){app.innerHTML=vPantalla();return}
   if(!cloudClient()&&(!S.reservas||!S.turnos||!S.equipo))completar(S);
   if(clienteMode){if(cloudClient()&&!cartaOk){app.innerHTML=`<div class="login"><div class="card"><div class="lhead">${LOGO}<p class="tagline">${cartaError?esc(cartaError):'Cargando la carta…'}</p></div></div></div>`;return}app.innerHTML=vCliente('cliente');return}
@@ -1917,6 +1995,16 @@ const A={
   mas(b){const p=plato(b.dataset.id);if(p.mods.length){pendingMods=p.id;
       modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí cómo lo querés</p>${p.mods.map(m=>`<label class="chk"><input type="checkbox" value="${m.id}" data-modsel> ${esc(m.nombre)}<span>${+m.precio?'+'+fmt(m.precio):''}</span></label>`).join('')}
 <div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="modsOk">Agregar</button></div>`)}else addLine(p.id,[])},
+  vcat(b){VCAT=b.dataset.c;render()},
+  vmas(b){const p=plato(b.dataset.id);C.mesa=0;const l=C.cart.find(x=>x.id===p.id&&!(x.mods||[]).length);if(l)l.cant++;else C.cart.push({id:p.id,cant:1,mods:[]});render()},
+  vmenos(b){const l=C.cart[+b.dataset.i];if(l&&--l.cant<=0)C.cart.splice(+b.dataset.i,1);render()},
+  vmasl(b){const l=C.cart[+b.dataset.i];if(l)l.cant++;render()},
+  vvaciar(){C.cart=[];render()},
+  vcobrar(){if(!C.cart.length)return;if(!S.turno){tab='caja';render();return toast('Primero abrí la caja',1)}
+    const ped=crearPedido({origen:'mostrador',por:yo(),cliente:'Mostrador',lines:C.cart.map(l=>({id:l.id,cant:l.cant,mods:l.mods||[]})),libre:true});
+    if(ped.error)return toast(ped.error,1);ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
+  produccion(){const ps=activos().filter(stockDe);
+    modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto.</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ps.map(p=>{const st=stockDe(p);return`<label class="row" style="gap:10px"><span style="flex:1">${esc(p.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`}).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
   modsOk(){const mods=[...document.querySelectorAll('[data-modsel]:checked')].map(x=>x.value);const id=pendingMods;closeModal();addLine(id,mods)},
   menos(b){const id=b.dataset.id;for(let i=C.cart.length-1;i>=0;i--)if(C.cart[i].id===id){if(--C.cart[i].cant<=0)C.cart.splice(i,1);break}render()},
   quitarLinea(b){C.cart.splice(+b.dataset.i,1);render();carritoModal()},
@@ -2071,7 +2159,7 @@ ${dueno?`<form data-f="ptsAjuste" class="inline" style="margin-top:10px"><input 
   async instalar(){const e=window.__instalar;if(e){e.prompt();try{const r=await e.userChoice;if(r.outcome==='accepted'){window.__instalar=null;toast('¡Listo! ta-ca quedó en tu pantalla de inicio')}}catch(x){}render();return}
     if(esIOS())return modal(`<h3>Instalar ta-ca en el iPhone</h3><ol class="pasos"><li>Abrí esta página en <b>Safari</b>.</li><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elegí <b>Agregar a inicio</b> y después <b>Agregar</b>.</li></ol><p class="muted">Te queda el ícono de ta-ca y se abre a pantalla completa, como cualquier app.</p><div class="btns"><button class="primary" data-a="closeOv">Entendido</button></div>`);
     modal(`<h3>Instalar ta-ca</h3><ol class="pasos"><li>Abrí el menú del navegador (los <b>tres puntitos ⋮</b> arriba a la derecha).</li><li>Tocá <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li></ol><p class="muted">Te queda el ícono de ta-ca y se abre a pantalla completa.</p><div class="btns"><button class="primary" data-a="closeOv">Entendido</button></div>`)},
-  tema(){MAS=false;const n=document.documentElement.dataset.tema==='claro'?'oscuro':'claro';document.documentElement.dataset.tema=n;ls('taca-tema',n);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='claro'?'#ffffff':'#0f172a';render()},
+  tema(){MAS=false;const n=document.documentElement.dataset.tema==='claro'?'oscuro':'claro';document.documentElement.dataset.tema=n;ls(window.TEMA_K||'taca-tema',n);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=n==='claro'?'#ffffff':'#0f172a';render()},
   repVista(b){REP.vista=b.dataset.v;render()},
   repPer(b){REP.per=b.dataset.p;if(REP.per!=='elegir'){REP.datos=null;REP.clave=''}render()},
   repExcel(){const R=REP.datos,r=REP.rango;if(!R)return;const h=new Date(+r.b-1),f=d=>fechaISO(d);excelPeriodo(R,`${r.a.toLocaleDateString('es-AR')} al ${h.toLocaleDateString('es-AR')}`,`ventas-${(S.negocio||'local').replace(/[^\w-]+/g,'-')}-${f(r.a)}-al-${f(h)}.xlsx`)},
@@ -2171,7 +2259,7 @@ ${(d.egresos||[]).length?`<h3 style="margin:14px 0 6px">Gastos</h3>${d.egresos.m
   wFin(){const yoP={id:uid(),nombre:W.nombre,rol:'dueno',pin:W.pin};S.equipo=[yoP].concat(W.equipo.map(x=>Object.assign({id:uid()},x)));S.setup=true;
     audit('Local creado',`${S.negocio} · ${S.equipo.length} persona${S.equipo.length>1?'s':''} en el equipo`);
     rol='dueno';personaId=yoP.id;try{sessionStorage.setItem('comanda-rol',rol);sessionStorage.setItem('taca-persona',personaId)}catch(e){}
-    tab=W.carta==='vacia'?'carta':'salon';W=null;save();render();toast('¡Listo! Tu local está encendido 🔥')},
+    tab=MOR?'vender':W.carta==='vacia'?'carta':'salon';W=null;save();render();toast('¡Listo! Tu local está encendido 🔥')},
   olvidePin(){modal(`<h2>Recuperar el PIN de dueño</h2><p class="muted" style="margin-top:0">Escribí la contraseña de tu cuenta (${esc(AUTH.user?AUTH.user.email:'')}) y elegí un PIN nuevo. Solo lo puede hacer el dueño del local.</p><form data-f="olvidePin"><input name="clave" type="password" placeholder="Contraseña de tu cuenta" autocomplete="current-password" required><div class="inline"><label>PIN nuevo (4 a 6 números)<input name="pin" type="text" inputmode="numeric" class="pin" maxlength="6" pattern="[0-9]{4,6}" autocomplete="off" required></label><label>Repetilo<input name="pin2" type="text" inputmode="numeric" class="pin" maxlength="6" autocomplete="off" required></label></div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar y entrar</button></div></form>`)},
   eqPin(b){const p=S.equipo.find(x=>x.id===b.dataset.id);if(p)modal(`<h2>Nuevo PIN para ${esc(p.nombre)}</h2><form data-f="eqPin"><input type="hidden" name="id" value="${p.id}"><label>PIN (4 a 6 números)<input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" required autocomplete="off"></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
   eqQuitar(b){const p=S.equipo.find(x=>x.id===b.dataset.id);if(!p)return;if(p.rol==='dueno'&&S.equipo.filter(x=>x.rol==='dueno').length<2)return toast('Tiene que quedar al menos un dueño',1);if(p.id===personaId)return toast('No te podés quitar a vos mismo',1);
@@ -2246,6 +2334,8 @@ const F={
     rol=p.rol;personaId=p.id;try{sessionStorage.setItem('comanda-rol',rol);sessionStorage.setItem('taca-persona',p.id)}catch(e){}tab=null;
     if(EQ){SY.base=null;await conectar()}render()},
   wa(d,f){const t=d.t;f.reset();waSend(t)},
+  produccionOk(d){let n=0;const det=[];for(const [k,v] of Object.entries(d)){const q=Math.floor(+v||0);const i=insumo(k);if(i&&q>0){i.stock=r3(i.stock+q);n+=q;det.push(`${q} ${i.nombre}`)}}
+    closeModal();if(!n)return;audit('Producción',det.join(', '));save();render();toast(`Sumaste ${n} unidades al stock ✓`)},
   abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de turno',yo(),m);save();render();toast('Turno abierto ✓')},
   cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Turno cerrado · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:'Turno cerrado ✓')},
   arqueo(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);S.arqueo={monto:m,ts:Date.now(),por:yo()};audit('Arqueo','Efectivo contado',m);save();render();toast('Arqueo guardado ✓')},
@@ -2588,7 +2678,9 @@ async function pushActivar(silencioso){
     const j=sub.toJSON();await NB.push({accion:'suscribir',local:LID,sub:{endpoint:j.endpoint,keys:j.keys}});ls('taca-push-ep',j.endpoint);PUSH.ok=true;return true}
   catch(e){console.error('push',e);if(!silencioso)toast('No pudimos activar los avisos con la app cerrada en este equipo ('+String(e&&e.message||e).slice(0,80)+'). Dentro de ta-ca te van a seguir apareciendo',1);return false}}
 async function pushDesactivar(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){const ep=sub.endpoint;await sub.unsubscribe();await NB.push({accion:'quitar',endpoint:ep})}}catch(e){}ls('taca-push-ep',null);PUSH.ok=false}
-function pushAvisar(titulo,lista){if(modoDemo()||!enNube()||!LID)return;NB.push({accion:'avisar',local:LID,titulo,avisos:lista.map(([clave,texto])=>({clave,texto})),excepto:ls('taca-push-ep')||''}).catch(()=>{})}
+function avisoVenta(c,peds){if(!(MOR||S.avisoVentas))return;try{const it=peds.flatMap(p=>p.items).map(i=>`${i.cant}× ${i.nombre}`).join(', ');const med=Object.entries(c.pagos||{}).filter(([,v])=>v>0).map(([m])=>MEDIO[m]).join(' + ');
+  pushAvisar('Nueva venta · '+fmt(c.total),[['venta-'+c.id,`${it.slice(0,90)}${med?' · '+med:''} · ${c.por||''}`]],'venta')}catch(e){}}
+function pushAvisar(titulo,lista,tipo){if(modoDemo()||!enNube()||!LID)return;NB.push({accion:'avisar',local:LID,titulo,tipo:tipo||'stock',url:MOR?'/mor':'/app',avisos:lista.map(([clave,texto])=>({clave,texto})),excepto:tipo==='venta'?'':(ls('taca-push-ep')||'')}).catch(()=>{})}
 
 const AV_ACC={
   async avisosPedir(){

@@ -2,7 +2,7 @@
 // La página y nucleo.js: primero la red (así siempre llega la última versión) y si no hay, la copia guardada.
 // Librerías y tipografías de otros sitios: la copia guardada, y se actualiza por detrás.
 // Nunca se guardan /api ni Supabase: esos datos los maneja la app con su propia cola de cambios.
-const CACHE = 'taca-v31';
+const CACHE = 'taca-v32';
 const BASE = ['/app', '/nucleo.js', '/manifest.webmanifest', '/icono-192.png', '/icono-512.png'];
 const CDN = [
   '/assets/js/qrcode.min.js',
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   if (u.pathname.startsWith('/api/') || /supabase\.(co|in)$/.test(u.hostname) || u.hostname.endsWith('mercadopago.com') || u.hostname.endsWith('mercadopago.com.ar')) return;
   const propio = u.origin === self.location.origin;
   if (propio && (r.mode === 'navigate' || u.pathname === '/nucleo.js')) {
-    const clave = r.mode === 'navigate' && /^\/app(\/|\/index\.html)?$/.test(u.pathname) ? '/app' : u.pathname;
+    const clave = r.mode === 'navigate' && /^\/app(\/|\/index\.html)?$/.test(u.pathname) ? '/app' : r.mode === 'navigate' && /^\/mor\/?$/.test(u.pathname) ? '/mor' : u.pathname;
     e.respondWith(fetch(r).then(res => {
       if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(clave, copia)); }
       return res;
@@ -46,14 +46,15 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { cuerpo: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.titulo || 'ta-ca', {
-    body: d.cuerpo || '', icon: '/icono-192.png', badge: '/icono-192.png', tag: d.tag || 'taca', renotify: true, data: { url: d.url || '/app' }
+    body: d.cuerpo || '', icon: (d.url || '').startsWith('/mor') ? '/mor/icono-192.png' : '/icono-192.png', badge: '/icono-192.png', tag: d.tag || 'taca', renotify: true, data: { url: d.url || '/app' }
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/app';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    const c = cs.find(x => new URL(x.url).pathname.startsWith('/app'));
+    const base = url.startsWith('/mor') ? '/mor' : '/app';
+    const c = cs.find(x => new URL(x.url).pathname.startsWith(base));
     return c ? c.focus() : self.clients.openWindow(url);
   }));
 });

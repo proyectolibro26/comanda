@@ -20,7 +20,7 @@ function lineInfo(l){
 function needFor(lines){const need={};lines.forEach(l=>{const{receta}=lineInfo(l);Object.entries(receta).forEach(([i,c])=>need[i]=r3((need[i]||0)+c*l.cant))});return need}
 function faltante(lines){for(const [ins,c] of Object.entries(needFor(lines))){const i=insumo(ins);if(!i||i.stock<c-1e-9)return i?i:{nombre:ins}}return null}
 function armarPedido(o){
-  const f=faltante(o.lines);
+  const f=o.libre?null:faltante(o.lines);
   if(f){const pl=o.lines.map(l=>lineInfo(l)).find(x=>x.receta[f.id]);return{error:`No alcanza el stock para ${pl?pl.p.nombre:'el pedido'} (falta ${f.nombre})`}}
   const need=needFor(o.lines);
   const items=o.lines.map(l=>{const x=lineInfo(l);return{id:x.p.id,nombre:x.p.nombre,precio:x.precio,cant:l.cant,mods:x.mods.map(m=>m.nombre),modIds:l.mods||[],area:x.p.area||'cocina'}});
@@ -29,7 +29,7 @@ function armarPedido(o){
 }
 function crearPedido(o){
   const a=armarPedido(o);if(a.error)return a;
-  for(const [ins,c] of Object.entries(a.need)){const i=insumo(ins);i.stock=r3(i.stock-c)}
+  for(const [ins,c] of Object.entries(a.need)){const i=insumo(ins);if(i)i.stock=r3(o.libre?Math.max(0,i.stock-c):i.stock-c)}
   const ped=Object.assign({id:uid(),num:S.nextNum++,ts:Date.now()},a.ped);
   S.pedidos.push(ped);save();return ped;
 }

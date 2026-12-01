@@ -7,6 +7,14 @@
   },
   "rewrites": [
     {
+      "source": "/mor",
+      "destination": "/app/index.html"
+    },
+    {
+      "source": "/mor/carta",
+      "destination": "/app/index.html"
+    },
+    {
       "source": "/api/aviso-alta",
       "destination": "/api/sistema?r=aviso-alta"
     },

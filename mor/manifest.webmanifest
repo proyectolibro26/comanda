@@ -1,0 +1,19 @@
+{
+  "name": "MÖR · Pastelería y Miga",
+  "short_name": "MÖR",
+  "description": "Ventas, caja, stock y productos de MÖR Pastelería y Miga.",
+  "id": "/mor",
+  "start_url": "/mor?app=1",
+  "scope": "/mor",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF7F5",
+  "theme_color": "#C94F6D",
+  "lang": "es-AR",
+  "categories": ["business", "food", "productivity"],
+  "icons": [
+    { "src": "/mor/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/mor/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/mor/icono-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
