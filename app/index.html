@@ -97,6 +97,8 @@ main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
 .kpi b{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}
 .kpi.hi{background:var(--grad);color:var(--sobre);border-color:transparent;box-shadow:none}.kpi.hi small{color:rgba(11,17,32,.7)}
 .kpi.acc{border-color:var(--acc);background:var(--acc2)}.kpi.acc b{color:var(--acc)}
+tr.dia td{background:var(--acc2);font-size:13px;padding-top:10px;padding-bottom:10px}tr.dia td span{float:right;font-variant-numeric:tabular-nums}tr.dia td b{display:inline}
+.kpi b+small{display:block;margin-top:2px;text-transform:none;letter-spacing:0}
 /* salón */
 .salon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 /* plano del salón */
@@ -1339,7 +1341,7 @@ function vVender(){
   const ver=VCAT?ps.filter(p=>p.cat===VCAT):ps;
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
-  const hoyV=S.cobros.filter(c=>!c.anulado).reduce((a,c)=>a+(c.total||0),0);
+  const hoyV=vendidoHoy();
   return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
 <div class="vend"><div>
@@ -1437,16 +1439,28 @@ function vCocina(){
 }
 
 /* caja */
+const diaDe=ts=>new Date(ts).toDateString();
+const fechaCorta=ts=>new Date(ts).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
+function etiquetaDia(ts){const k=diaDe(ts),f=new Date(ts).toLocaleDateString('es-AR',{weekday:'long',day:'2-digit',month:'2-digit'});
+  return k===diaDe(Date.now())?'Hoy · '+f:k===diaDe(Date.now()-864e5)?'Ayer · '+f:f.charAt(0).toUpperCase()+f.slice(1)}
+/* cobros agrupados por día calendario (la caja puede quedar abierta varios días), del más nuevo al más viejo */
+function porDia(cobs){const m=new Map();cobs.forEach(x=>{const k=diaDe(x.ts);if(!m.has(k))m.set(k,{key:k,ts:x.ts,label:etiquetaDia(x.ts),cobs:[],n:0,total:0});
+  const d=m.get(k);d.cobs.push(x);if(!x.anulado){d.n++;d.total+=x.total||0}});return[...m.values()]}
+function vendidoHoy(){return S.cobros.filter(c=>!c.anulado&&diaDe(c.ts)===diaDe(Date.now())).reduce((a,c)=>a+(c.total||0),0)}
+function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k).slice(0,3);
+  return`<div class="kpis"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
 function vCaja(){
   const g=grupos(),c=calc(),dueno=rol==='dueno';
   const cobs=S.cobros.slice().sort((a,b)=>b.ts-a.ts);
+  const dias=porDia(cobs),ncol=dueno?5:4;
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
+${dueno?kpisVentas(dias):''}
 <div class="grid2"><div>
 <section class="card"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
 <small>${x.peds.map(p=>`#${p.num}: ${p.items.map(itemTxt).join(', ')}${p.envio?' + envío':''}`).join(' · ')}</small>
 ${qrEnEspera(x.key)?`<div class="qr-esp"><span class="qr-dot" aria-hidden="true"></span>Esperando pago con QR · ${fmt(qrEnEspera(x.key).monto)}</div>`:''}<div class="btns">${qrEnEspera(x.key)?`<button class="btn-mpqr small" data-a="qrVer" data-g="${x.key}">Ver QR</button>`:`<button class="primary small" data-a="cobrar" data-g="${x.key}">Cobrar</button>`}<button class="small" data-a="imprimirPrecuenta" data-g="${x.key}">🖨 Precuenta</button>${dueno?`<button class="small ghost bad" data-a="anularGrupo" data-g="${x.key}">Anular</button>`:''}</div></div>`).join(''):'<p class="muted">No hay cuentas abiertas.</p>'}</section>
-<section class="card"><h2>Cobrados hoy</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
-${cobs.map(x=>`<tr class="${x.anulado?'off':''}"><td>${hm(x.ts)}</td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)} <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>${x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}</section>
+<section class="card"><h2>Cobrados</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
+${dias.map(d=>`<tr class="dia"><td colspan="${ncol}"><b>${d.label}</b>${dueno?`<span>${d.n} ${d.n===1?'venta':'ventas'} · <b>${fmt(d.total)}</b></span>`:''}</td></tr>${d.cobs.map(x=>`<tr class="${x.anulado?'off':''}"><td>${hm(x.ts)}<small>${fechaCorta(x.ts)}</small></td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)} <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>${x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}</section>
 </div><div>
 ${dueno?`<section class="card saldo"><h2>Saldo de caja <span class="chip">solo titular</span></h2>
 <div class="row"><span>Apertura (cambio)</span><span>${fmt(S.apertura)} <button class="link" data-a="editApertura">editar</button></span></div>
