@@ -496,6 +496,9 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 <script>
 const K='comanda-demo-v2';
 const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
+/* MÖR vende por PedidosYa: esos cobros no entran a la caja, PedidosYa los liquida a los 7 días */
+if(MOR)MEDIO.pedidosya='🛵 PedidosYa (cobra a 7 días)';
+const mediosCero=()=>Object.fromEntries(Object.keys(MEDIO).map(k=>[k,0]));
 const MOR_PUB=MOR&&/^\/mor\/carta\/?$/.test(location.pathname);
 const LOGO=MOR?'<img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
 const ROLES={
@@ -1251,7 +1254,7 @@ function registrarCobro(peds,o){
 }
 function calc(){
   const v=S.pedidos.filter(p=>!p.anulado),cobs=S.cobros.filter(c=>!c.anulado);
-  const porMedio={efectivo:0,mp:0,tarjeta:0,transferencia:0};cobs.forEach(c=>Object.entries(c.pagos).forEach(([m,x])=>porMedio[m]+=x));
+  const porMedio=mediosCero();cobs.forEach(c=>Object.entries(c.pagos).forEach(([m,x])=>porMedio[m]+=x));
   const porCanal={QR:0,Mozo:0,WhatsApp:0,Mostrador:0};v.forEach(p=>porCanal[p.origen==='whatsapp'?'WhatsApp':p.origen==='mostrador'?'Mostrador':p.por==='QR'?'QR':'Mozo']+=p.total);
   const brutas=v.reduce((a,p)=>a+p.total,0),descuentos=cobs.reduce((a,c)=>a+c.descuento,0),propinas=cobs.reduce((a,c)=>a+c.propina,0);
   const ventas=brutas-descuentos,pendiente=v.filter(p=>!p.cobrado).reduce((a,p)=>a+p.total,0);
@@ -1479,7 +1482,7 @@ ${S.egresos.map(e=>`<div class="row"><span>${esc(e.concepto)} <small style="disp
 function cobroModal(key){
   const peds=pedidosDeGrupo(key);if(!peds.length)return;
   const g=grupos().find(x=>x.key===key);
-  if(!CB||CB.key!==key){const pw=peds.find(p=>p.tel);CB={key,nombre:g.nombre,subtotal:peds.reduce((a,p)=>a+p.total,0),desc:0,prop:0,pagos:{efectivo:'',mp:'',tarjeta:'',transferencia:''},tel:pw?telN(pw.tel):'',usarPts:peds.some(p=>p.usarPuntos),wa:peds.some(p=>p.origen==='whatsapp')}}
+  if(!CB||CB.key!==key){const pw=peds.find(p=>p.tel);CB={key,nombre:g.nombre,subtotal:peds.reduce((a,p)=>a+p.total,0),desc:0,prop:0,pagos:Object.fromEntries(Object.keys(MEDIO).map(k=>[k,''])),tel:pw?telN(pw.tel):'',usarPts:peds.some(p=>p.usarPuntos),wa:peds.some(p=>p.origen==='whatsapp')}}
   const max=rol==='dueno'?100:S.descMax;
   modal(`<h2>Cobrar · ${esc(g.nombre)}</h2>
 ${peds.map(p=>p.items.map(i=>`<div class="row"><span>${itemTxt(i)}</span><span>${fmt(i.precio*i.cant)}</span></div>`).join('')+(p.envio?`<div class="row"><span>Envío</span><span>${fmt(p.envio)}</span></div>`:'')).join('')}
@@ -1755,7 +1758,7 @@ ${l.map(c=>`<tr><td><b>${esc(c.nombre||'—')}</b> ${c.pedidos>=3?'<span class="
 function resumenTxt(c){
   return`📊 Cierre ${S.negocio} — ${S.dia}
 Ventas: ${fmt(c.ventas)} (${c.tickets} pedidos)${c.descuentos?` · descuentos ${fmt(c.descuentos)}`:''}
-· Efectivo ${fmt(c.porMedio.efectivo)} · Mercado Pago ${fmt(c.porMedio.mp)} · Tarjeta ${fmt(c.porMedio.tarjeta)} · Transferencia ${fmt(c.porMedio.transferencia)}
+· ${Object.entries(MEDIO).map(([k,n])=>`${n.replace(/^[^\p{L}\d]+\s/u,'').replace(/ \(.*\)$/,'')} ${fmt(c.porMedio[k]||0)}`).join(' · ')}
 · Salón QR ${fmt(c.porCanal.QR)} · Salón mozo ${fmt(c.porCanal.Mozo)} · Mostrador ${fmt(c.porCanal.Mostrador)} · Delivery WhatsApp ${fmt(c.porCanal.WhatsApp)}
 Propinas: ${fmt(c.propinas)}
 Pendiente de cobro: ${fmt(c.pendiente)}
@@ -1814,7 +1817,7 @@ async function cargarReporte(){const r=rango(REP.per,REP.desde,REP.hasta),k=REP.
     const sin=S.cierres.filter(c=>!c.hid&&c.ts>=+r.a&&c.ts<+r.b);REP.datos=sumar(dias,sin);REP.prev=sumar(p||[],[]);REP.rango=r}
   catch(e){REP.error=/sin acceso|permission|denied/i.test(String(e&&e.message))?'Los reportes se abren desde el equipo con tu cuenta de dueño.':'No se pudieron cargar los reportes. Revisá internet.'}
   REP.cargando=false;renderSafe()}
-function sumar(dias,viejos){const R={dias:[],ventas:0,cobrado:0,tickets:0,propinas:0,descuentos:0,egresos:0,merma:0,anulados:0,anuladosN:0,medios:{efectivo:0,mp:0,tarjeta:0,transferencia:0},hora:{},semana:[0,0,0,0,0,0,0],semanaN:[0,0,0,0,0,0,0],platos:{},por:{},canal:{QR:0,Mozo:0,WhatsApp:0,Mostrador:0},cobros:[],viejos:viejos.length};
+function sumar(dias,viejos){const R={dias:[],ventas:0,cobrado:0,tickets:0,propinas:0,descuentos:0,egresos:0,merma:0,anulados:0,anuladosN:0,medios:mediosCero(),hora:{},semana:[0,0,0,0,0,0,0],semanaN:[0,0,0,0,0,0,0],platos:{},por:{},canal:{QR:0,Mozo:0,WhatsApp:0,Mostrador:0},cobros:[],viejos:viejos.length};
   dias.forEach(d=>{const cs=(d.cobros||[]).filter(c=>!c.anulado);let v=0;
     cs.forEach(c=>{const t=+c.total||0,pr=+c.propina||0;v+=t;R.cobrado+=t+pr;R.propinas+=pr;R.descuentos+=+c.descuento||0;R.tickets++;
       Object.entries(c.pagos||{}).forEach(([m,x])=>R.medios[m]=(R.medios[m]||0)+(+x||0));const h=new Date(c.ts).getHours();R.hora[h]=(R.hora[h]||0)+t;
@@ -1858,12 +1861,13 @@ ${REP.per==='elegir'?`<form data-f="repFechas" class="inline" style="margin-bott
 <section class="card"><h2>Platos más vendidos</h2>${top.length?`<div class="tablewrap"><table><thead><tr><th>Plato</th><th class="n">Unidades</th><th class="n">Ventas</th><th class="n">% del total</th></tr></thead><tbody>${top.slice(0,25).map(x=>`<tr><td>${esc(x.nombre)}</td><td class="n">${x.cant}</td><td class="n">${fmt(x.v)}</td><td class="n">${Math.round(x.v/totP*100)}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sin ventas en el período.</p>'}</section>`;
 }
 function excelPeriodo(R,titulo,nombre){
+  const MK=Object.keys(MEDIO),MN={efectivo:'Efectivo',mp:'Mercado Pago',tarjeta:'Tarjeta',transferencia:'Transferencia',pedidosya:'PedidosYa'};
   const hora=t=>new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
-  const resumen={nombre:'Resumen por día',anchos:[14,12,14,14,14,14,14,12,12,14,10],filas:[['Fecha','Ventas','Efectivo','Mercado Pago','Tarjeta','Transferencia','Total cobrado','Propinas','Descuentos','Gastos de caja','Tickets']]
-    .concat(R.dias.map(d=>[d.dia,d.ventas,d.medios.efectivo||0,d.medios.mp||0,d.medios.tarjeta||0,d.medios.transferencia||0,d.cobrado,d.propinas,d.descuentos,d.egresos,d.tickets==null?'':d.tickets]))
-    .concat([['TOTAL',R.ventas,R.medios.efectivo||0,R.medios.mp||0,R.medios.tarjeta||0,R.medios.transferencia||0,R.cobrado,R.propinas,R.descuentos,R.egresos,R.tickets]])};
-  const cobros={nombre:'Cobros',anchos:[12,8,24,16,12,12,14,12,14,11,10,9],filas:[['Fecha','Hora','Mesa o cliente','Atendió','Total','Efectivo','Mercado Pago','Tarjeta','Transferencia','Descuento','Propina','Anulado']]
-    .concat(R.cobros.map(c=>[c.dia,hora(c.ts),c.grupo||'',c.por||'',+c.total||0,(c.pagos||{}).efectivo||0,(c.pagos||{}).mp||0,(c.pagos||{}).tarjeta||0,(c.pagos||{}).transferencia||0,+c.descuento||0,+c.propina||0,c.anulado?'sí':'']))};
+  const resumen={nombre:'Resumen por día',anchos:[14,12,...MK.map(()=>14),14,12,12,14,10],filas:[['Fecha','Ventas',...MK.map(k=>MN[k]),'Total cobrado','Propinas','Descuentos','Gastos de caja','Tickets']]
+    .concat(R.dias.map(d=>[d.dia,d.ventas,...MK.map(k=>d.medios[k]||0),d.cobrado,d.propinas,d.descuentos,d.egresos,d.tickets==null?'':d.tickets]))
+    .concat([['TOTAL',R.ventas,...MK.map(k=>R.medios[k]||0),R.cobrado,R.propinas,R.descuentos,R.egresos,R.tickets]])};
+  const cobros={nombre:'Cobros',anchos:[12,8,24,16,12,...MK.map(()=>13),11,10,9],filas:[['Fecha','Hora','Mesa o cliente','Atendió','Total',...MK.map(k=>MN[k]),'Descuento','Propina','Anulado']]
+    .concat(R.cobros.map(c=>[c.dia,hora(c.ts),c.grupo||'',c.por||'',+c.total||0,...MK.map(k=>(c.pagos||{})[k]||0),+c.descuento||0,+c.propina||0,c.anulado?'sí':'']))};
   const platos={nombre:'Platos vendidos',anchos:[30,12,14],filas:[['Plato','Unidades','Ventas']].concat(Object.values(R.platos).sort((a,b)=>b.v-a.v).map(x=>[x.nombre,x.cant,x.v]))};
   const info={nombre:'Datos',anchos:[22,40],filas:[['Local',S.negocio||''],['Período',titulo],['Generado',new Date().toLocaleString('es-AR')],['Ventas','Lo vendido, ya con descuentos y sin propinas. Total cobrado = ventas + propinas.']]};
   descargar(xlsx([resumen,cobros,platos,info]),nombre)}
