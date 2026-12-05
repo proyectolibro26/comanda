@@ -430,6 +430,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 /* vender (mostrador rápido) */
 .vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
 .vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
+.buscador{margin:0 0 10px}.buscador input{width:100%;font-size:16px;padding:11px 14px;border-radius:12px}
+[data-bq][hidden],[data-bvacio][hidden]{display:none!important}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
 .vp{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:14px;min-height:96px;transition-property:scale,box-shadow;transition-duration:.12s;transition-timing-function:ease-out}
 .vp:active{scale:.96}.vp img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--soft)}
@@ -1337,22 +1339,48 @@ ${full?`<p class="staff">Pedidos con ${LOGO} · <a href="#" data-a="salirCliente
 function vMenu(){return`<div class="ptitle"><div><h1>Vista cliente</h1><small>Así ve la carta quien escanea el QR. Los pedidos van directo a cocina o barra y la venta queda registrada en caja.</small></div>
 <label style="width:160px;margin:0">Simular mesa<select data-set="mesaSim">${Array.from({length:S.mesas},(_,i)=>`<option value="${i+1}" ${C.mesa===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>${vCliente('preview')}`}
 /* MÖR: venta rápida de mostrador */
-let VCAT='';
+let VCAT='';const BUSCA={vender:'',carta:''};
 function stockDe(p){const e=Object.keys(p.receta||{});return e.length===1&&insumo(e[0])&&insumo(e[0]).u==='u'?insumo(e[0]):null}
+/* texto del stock en la tarjeta de Vender: unidades sueltas, packs (x6, x12) y surtidos */
+function stockTxt(p){const st=stockDe(p);
+  if(p.surtido){const hay=Object.keys(p.receta).reduce((a,k)=>a+(insumo(k)?Math.max(0,insumo(k).stock):0),0);return hay>0?`Hay ${r3(hay)} para armar`:'Sin stock cargado'}
+  if(!st)return'';const q=p.receta[st.id]||1;if(q===1)return st.stock>0?'Quedan '+r3(st.stock):'Sin stock cargado';
+  const d=disp(p);return d>0?`Alcanza para ${d} (quedan ${r3(st.stock)} u.)`:st.stock>0?`No alcanza (quedan ${r3(st.stock)} u.)`:'Sin stock cargado'}
+/* surtidos (ej. docena de sánguches surtidos): la receta del plato dice los gustos y el total; al vender se elige cuántos de cada uno */
+let pendingSurt=null;
+const surtTotal=p=>Object.values(p.receta).reduce((a,c)=>a+c,0);
+function surtDefault(p){const ks=Object.keys(p.receta),T=surtTotal(p),r={};ks.forEach(k=>r[k]=0);
+  const hay=k=>insumo(k)?Math.max(0,insumo(k).stock):0;
+  /* reparte parejo, de a uno por gusto, salteando los que ya no tienen; si no alcanza el stock, sigue parejo igual */
+  let n=0,sinStock=false;while(n<T){let dio=false;for(const k of ks){if(n>=T)break;if(sinStock||hay(k)>r[k]){r[k]++;n++;dio=true}}if(!dio)sinStock=true}return r}
+function surtSuma(){const s=[...document.querySelectorAll('[data-surt]')].reduce((a,x)=>a+Math.max(0,Math.floor(+x.value||0)),0),p=plato(pendingSurt),T=p?surtTotal(p):0,el=document.getElementById('surtsum');
+  if(el){el.textContent=`${s} de ${T}`;el.className='chip '+(s===T?'ok':'warn')}}
+function surtidoModal(p){pendingSurt=p.id;const d=surtDefault(p),T=surtTotal(p);
+  modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí cuántos de cada gusto (${T} en total)</p>
+<div style="display:grid;gap:8px">${Object.keys(p.receta).map(k=>{const i=insumo(k);return`<div class="row" style="gap:8px"><span style="flex:1">${esc(i?i.nombre:k)}<br><small class="muted">Hay ${i?r3(i.stock):0}</small></span><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="-1" aria-label="Uno menos">−</button><input data-surt="${k}" type="number" min="0" step="1" inputmode="numeric" value="${d[k]}" style="width:64px;text-align:center"><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="1" aria-label="Uno más">+</button></div>`}).join('')}</div>
+<div class="row" style="margin-top:10px"><span class="muted">Total</span><span id="surtsum" class="chip ok">${T} de ${T}</span></div>
+<div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="surtidoOk">Agregar</button></div>`)}
+/* buscador: filtra en la pantalla sin volver a dibujarla, así no se cierra el teclado */
+function buscarHTML(k,ph){return`<div class="buscador"><input type="search" data-buscar="${k}" value="${esc(BUSCA[k])}" placeholder="${ph}" autocomplete="off" enterkeyhint="search" aria-label="${ph}"></div>`}
+function aplicarBusqueda(){for(const k of Object.keys(BUSCA)){const q=norm(BUSCA[k]),ws=q.split(/\s+/).filter(Boolean);let n=0,tot=0;
+  document.querySelectorAll(`[data-bq="${k}"]`).forEach(el=>{const enCat=!(k==='vender'&&VCAT&&!ws.length&&el.dataset.cat!==VCAT);const ok=enCat&&ws.every(w=>el.dataset.q.includes(w));el.hidden=!ok;if(enCat)tot++;if(ok)n++});
+  const v=document.querySelector(`[data-bvacio="${k}"]`);if(v)v.hidden=!(ws.length&&!n&&tot)}}
 function vVender(){
   const ps=activos(),cats=[...new Set(ps.map(p=>p.cat))];if(VCAT&&!cats.includes(VCAT))VCAT='';
-  const ver=VCAT?ps.filter(p=>p.cat===VCAT):ps;
+  const ver=ps;
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
   return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
 <div class="vend"><div>
+${buscarHTML('vender','Buscar producto…')}
 <div class="vend-cats"><button class="${VCAT?'':'sel'}" data-a="vcat" data-c="">Todo</button>${cats.map(c=>`<button class="${VCAT===c?'sel':''}" data-a="vcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-<div class="vend-grid">${ver.map(p=>{const st=stockDe(p),c=enCarro(p.id);
-  return`<button class="vp card" data-a="vmas" data-id="${p.id}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:''}${c?`<span class="vp-n">${c}</span>`:''}<span class="vp-t"><b>${esc(p.nombre)}</b><span class="price">${fmt(p.precio)}</span>${st?`<span class="vp-s">${st.stock>0?'Quedan '+r3(st.stock):'Sin stock cargado'}</span>`:''}</span></button>`}).join('')||'<p class="muted">No hay productos activos. Cargalos en Productos y recetas.</p>'}</div></div>
+<p class="muted" data-bvacio="vender" hidden>No hay productos con ese nombre.</p>
+<div class="vend-grid">${ver.map(p=>{const s=stockTxt(p),c=enCarro(p.id);
+  return`<button class="vp card" data-a="vmas" data-id="${p.id}" data-bq="vender" data-cat="${esc(p.cat)}" data-q="${esc(norm(p.nombre+' '+p.cat))}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:''}${c?`<span class="vp-n">${c}</span>`:''}<span class="vp-t"><b>${esc(p.nombre)}</b><span class="price">${fmt(p.precio)}</span>${s?`<span class="vp-s">${s}</span>`:''}</span></button>`}).join('')||'<p class="muted">No hay productos activos. Cargalos en Productos y recetas.</p>'}</div></div>
 <div class="card vcart${n?'':' vacio'}"><div class="row"><h3 style="margin:0">Venta</h3>${n?'<button class="small ghost" data-a="vvaciar">Vaciar</button>':''}</div>
-<div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);return`<div class="ln"><span>${esc(x.p.nombre)}<br><small class="muted">${fmt(x.precio)} c/u</small></span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
+<div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);return`<div class="ln"><span>${esc(x.p.nombre)}<br>${x.detalle.length?`<small class="muted">${esc(x.detalle.join(' · '))}</small><br>`:''}<small class="muted">${fmt(x.precio)} c/u</small></span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
 <div class="row" style="margin-top:10px"><span class="muted">${n} producto${n===1?'':'s'}</span><span class="tot">${fmt(tot)}</span></div>
 <button class="primary" style="width:100%;margin-top:10px;padding:14px;font-size:17px" data-a="vcobrar" ${n?'':'disabled'}>Cobrar ${n?fmt(tot):''}</button></div></div>`}
 /* MÖR: metas y gastos del mes */
@@ -1527,8 +1555,8 @@ ${S.mermas.length?`<div style="margin-top:12px">${S.mermas.map(m=>`<div class="r
 /* carta y recetas */
 function vCarta(){
   return`<div class="ptitle"><div><h1>Carta y recetas</h1><small>Precio, receta (ficha técnica) y modificadores de cada plato. El costo y el margen se calculan solos con el costo de los insumos.</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="carta" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Cargar carta con IA</label><button class="ghost" data-a="impAbrir" data-t="carta">Importar Excel</button><button class="ghost" data-a="editPlato">+ Nuevo plato</button></div></div>
-<section class="card"><div class="tablewrap"><table><thead><tr><th>Plato</th><th>Área</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Margen</th><th class="n">Quedan</th><th>Visible</th><th></th></tr></thead><tbody>
-${S.platos.map(p=>{const cr=costoReceta(p.receta),mg=p.precio?1-cr/p.precio:0,d=disp(p);return`<tr class="${p.activo===false?'off':''}"><td>${p.foto?`<img class="tfoto" src="${esc(p.foto)}" alt="" loading="lazy">`:''}<b>${esc(p.nombre)}</b><small>${esc(p.cat)} · ${Object.keys(p.receta).length} insumos · ${p.mods.length} modificadores</small></td><td>${AREA[p.area||'cocina']}</td>
+<section class="card">${buscarHTML('carta','Buscar producto…')}<p class="muted" data-bvacio="carta" hidden>No hay productos con ese nombre.</p><div class="tablewrap"><table><thead><tr><th>Plato</th><th>Área</th><th class="n">Precio</th><th class="n">Costo</th><th class="n">Margen</th><th class="n">Quedan</th><th>Visible</th><th></th></tr></thead><tbody>
+${S.platos.map(p=>{const cr=costoReceta(p.receta),mg=p.precio?1-cr/p.precio:0,d=disp(p);return`<tr class="${p.activo===false?'off':''}" data-bq="carta" data-q="${esc(norm(p.nombre+' '+p.cat))}"><td>${p.foto?`<img class="tfoto" src="${esc(p.foto)}" alt="" loading="lazy">`:''}<b>${esc(p.nombre)}</b><small>${esc(p.cat)} · ${Object.keys(p.receta).length} insumos · ${p.mods.length} modificadores</small></td><td>${AREA[p.area||'cocina']}</td>
 <td class="n"><input style="width:100px;text-align:right" data-precio="${p.id}" inputmode="decimal" value="${p.precio}"></td><td class="n">${fmt(cr)}</td><td class="n"><span class="chip ${mg<.6?'warn':'ok'}">${Math.round(mg*100)}%</span></td><td class="n">${d===999?'∞':d}</td>
 <td><input type="checkbox" data-activo="${p.id}" ${p.activo!==false?'checked':''}></td><td><button class="small" data-a="editPlato" data-id="${p.id}">Editar</button></td></tr>`}).join('')}</tbody></table></div>
 <p class="muted" style="font-size:13px;margin:10px 0 0">Margen en amarillo = menos de 60%. Los cambios de precio quedan registrados en la auditoría.</p></section>`;
@@ -1976,7 +2004,7 @@ const V={vender:vVender,metas:vMetas,reservas:vReservas,cierre:vCierre,salon:vSa
 function render(){
   const app=$('#app');document.body.classList.remove('con-bnav');render2();const tf=document.getElementById('temaflot');if(tf)tf.remove();
   if(!pantallaMode&&!clienteMode&&!app.querySelector('header.top')){const d=document.createElement('div');d.id='temaflot';d.innerHTML=botonTema(1);document.body.appendChild(d)}
-  avisosStock();
+  avisosStock();aplicarBusqueda();
   if(document.getElementById('qrfijo')&&MPC&&MPC.qr&&MPC.qr.estatico)dibujarQR('qrfijo',MPC.qr.estatico,140);
   if(!PUSH.intentado&&rol&&enNube()&&LID){PUSH.intentado=true;setTimeout(()=>pushActivar(true),3000)}
 }
@@ -2047,7 +2075,7 @@ const A={
   mas(b){const p=plato(b.dataset.id);if(p.mods.length){pendingMods=p.id;
       modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí cómo lo querés</p>${p.mods.map(m=>`<label class="chk"><input type="checkbox" value="${m.id}" data-modsel> ${esc(m.nombre)}<span>${+m.precio?'+'+fmt(m.precio):''}</span></label>`).join('')}
 <div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="modsOk">Agregar</button></div>`)}else addLine(p.id,[])},
-  vcat(b){VCAT=b.dataset.c;render()},
+  vcat(b){VCAT=b.dataset.c;BUSCA.vender='';render()},
   mgTab(b){MG_TAB=b.dataset.k;render()},
   mgPersona(){const n=(prompt('Nombre de la persona')||'').trim().slice(0,30);if(!n)return;S.metas.personas=S.metas.personas||[];if(!S.metas.personas.includes(n))S.metas.personas.push(n);MG_TAB=n;save();render()},
   mgPagar(b){const g=S.metas.gastos.find(x=>x.id===b.dataset.id);if(!g)return;const f=g.monto-(g.pagado||0);
@@ -2059,15 +2087,21 @@ const A={
   mgNuevoMes(){const M=S.metas;let mes;if(!M){const d=new Date();mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}else{const [y,m]=M.mes.split('-').map(Number);const d=new Date(y,m,1);mes=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
     if(M&&!confirm(`¿Pasar a ${mesLindo(mes)}? Los gastos se copian con lo pagado en cero.`))return;
     S.metas={mes,diasTrabajo:M?M.diasTrabajo:26,personas:M?M.personas:[],gastos:M?M.gastos.map(g=>Object.assign({},g,{id:uid(),pagado:0,vence:''})):[]};save();render()},
-  vmas(b){const p=plato(b.dataset.id);C.mesa=0;const l=C.cart.find(x=>x.id===p.id&&!(x.mods||[]).length);if(l)l.cant++;else C.cart.push({id:p.id,cant:1,mods:[]});render()},
+  vmas(b){const p=plato(b.dataset.id);C.mesa=0;if(p.surtido)return surtidoModal(p);const l=C.cart.find(x=>x.id===p.id&&!(x.mods||[]).length&&!x.rec);if(l)l.cant++;else C.cart.push({id:p.id,cant:1,mods:[]});render()},
   vmenos(b){const l=C.cart[+b.dataset.i];if(l&&--l.cant<=0)C.cart.splice(+b.dataset.i,1);render()},
   vmasl(b){const l=C.cart[+b.dataset.i];if(l)l.cant++;render()},
   vvaciar(){C.cart=[];render()},
   vcobrar(){if(!C.cart.length)return;if(!S.turno){tab='caja';render();return toast('Primero abrí la caja',1)}
-    const ped=crearPedido({origen:'mostrador',por:yo(),cliente:'Mostrador',lines:C.cart.map(l=>({id:l.id,cant:l.cant,mods:l.mods||[]})),libre:true});
+    const ped=crearPedido({origen:'mostrador',por:yo(),cliente:'Mostrador',lines:C.cart.map(l=>({id:l.id,cant:l.cant,mods:l.mods||[],rec:l.rec})),libre:true});
     if(ped.error)return toast(ped.error,1);ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
-  produccion(){const ps=activos().filter(stockDe);
-    modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto.</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ps.map(p=>{const st=stockDe(p);return`<label class="row" style="gap:10px"><span style="flex:1">${esc(p.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`}).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
+  produccion(){/* una fila por stock: los packs (x6, x12) usan el mismo stock que la unidad, así que no se repiten (antes el campo repetido pisaba lo cargado) */
+    const vistos=new Set(),ins=[];activos().forEach(p=>{const st=stockDe(p);if(st&&!vistos.has(st.id)){vistos.add(st.id);ins.push(st)}});
+    modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto (los packs x6 y x12 y los surtidos salen de estas mismas unidades).</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ins.map(st=>`<label class="row" style="gap:10px"><span style="flex:1">${esc(st.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
+  surtPaso(b){const x=document.querySelector(`[data-surt="${b.dataset.k}"]`);if(!x)return;x.value=Math.max(0,Math.floor(+x.value||0)+(+b.dataset.d));surtSuma()},
+  surtidoOk(){const p=plato(pendingSurt);if(!p)return closeModal();const rec={};let s=0;
+    document.querySelectorAll('[data-surt]').forEach(x=>{const c=Math.max(0,Math.floor(+x.value||0));if(c){rec[x.dataset.surt]=c;s+=c}});
+    const T=surtTotal(p);if(s!==T)return toast(`Tienen que ser ${T} en total (pusiste ${s})`,1);
+    closeModal();C.cart.push({id:p.id,cant:1,mods:[],rec});render()},
   modsOk(){const mods=[...document.querySelectorAll('[data-modsel]:checked')].map(x=>x.value);const id=pendingMods;closeModal();addLine(id,mods)},
   menos(b){const id=b.dataset.id;for(let i=C.cart.length-1;i>=0;i--)if(C.cart[i].id===id){if(--C.cart[i].cant<=0)C.cart.splice(i,1);break}render()},
   quitarLinea(b){C.cart.splice(+b.dataset.i,1);render();carritoModal()},
@@ -2905,6 +2939,8 @@ Object.assign(A,QR_ACC);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f||!F[f])return;e.preventDefault();F[f](Object.fromEntries(new FormData(e.target)),e.target)});
 document.addEventListener('input',e=>{
+  const bq=e.target.dataset&&e.target.dataset.buscar;if(bq){BUSCA[bq]=e.target.value;aplicarBusqueda();return}
+  if(e.target.dataset&&e.target.dataset.surt){surtSuma();return}
   const k=e.target.dataset.cb;if(k&&CB){if(k==='desc')CB.desc=e.target.value;else if(k==='tel')CB.tel=e.target.value;else if(k==='usarPts')CB.usarPts=e.target.checked;else CB.pagos[k.slice(5)]=e.target.value;$('#cbsum').innerHTML=cbResumen();if(k!=='usarPts'&&$('#cbpts'))$('#cbpts').innerHTML=cbPtsHTML()}
   if(E&&e.target.closest('.mod')&&(e.target.dataset.e||e.target.dataset.er)){readE();const ec=$('#ecost');if(ec)ec.innerHTML=eCosto();if(e.target.dataset.er){const eq=$('#equedan');if(eq)eq.innerHTML=eQuedan()}}
 });
