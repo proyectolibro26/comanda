@@ -1339,7 +1339,7 @@ ${full?`<p class="staff">Pedidos con ${LOGO} · <a href="#" data-a="salirCliente
 function vMenu(){return`<div class="ptitle"><div><h1>Vista cliente</h1><small>Así ve la carta quien escanea el QR. Los pedidos van directo a cocina o barra y la venta queda registrada en caja.</small></div>
 <label style="width:160px;margin:0">Simular mesa<select data-set="mesaSim">${Array.from({length:S.mesas},(_,i)=>`<option value="${i+1}" ${C.mesa===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>${vCliente('preview')}`}
 /* MÖR: venta rápida de mostrador */
-let VCAT='';const BUSCA={vender:'',carta:''};
+let VCAT='';const BUSCA={vender:'',carta:'',prod:''};
 function stockDe(p){const e=Object.keys(p.receta||{});return e.length===1&&insumo(e[0])&&insumo(e[0]).u==='u'?insumo(e[0]):null}
 /* texto del stock en la tarjeta de Vender: unidades sueltas, packs (x6, x12) y surtidos */
 function stockTxt(p){const st=stockDe(p);
@@ -2096,7 +2096,7 @@ const A={
     if(ped.error)return toast(ped.error,1);ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
   produccion(){/* una fila por stock: los packs (x6, x12) usan el mismo stock que la unidad, así que no se repiten (antes el campo repetido pisaba lo cargado) */
     const vistos=new Set(),ins=[];activos().forEach(p=>{const st=stockDe(p);if(st&&!vistos.has(st.id)){vistos.add(st.id);ins.push(st)}});
-    modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto (los packs x6 y x12 y los surtidos salen de estas mismas unidades).</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ins.map(st=>`<label class="row" style="gap:10px"><span style="flex:1">${esc(st.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
+    modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto (los packs x6 y x12 y los surtidos salen de estas mismas unidades).</p>${BUSCA.prod='',buscarHTML('prod','Buscar producto…')}<p class="muted" data-bvacio="prod" hidden>No hay productos con ese nombre.</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ins.map(st=>`<label class="row" style="gap:10px" data-bq="prod" data-q="${esc(norm(st.nombre))}"><span style="flex:1">${esc(st.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
   surtPaso(b){const x=document.querySelector(`[data-surt="${b.dataset.k}"]`);if(!x)return;x.value=Math.max(0,Math.floor(+x.value||0)+(+b.dataset.d));surtSuma()},
   surtidoOk(){const p=plato(pendingSurt);if(!p)return closeModal();const rec={};let s=0;
     document.querySelectorAll('[data-surt]').forEach(x=>{const c=Math.max(0,Math.floor(+x.value||0));if(c){rec[x.dataset.surt]=c;s+=c}});
