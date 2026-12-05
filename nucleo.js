@@ -13,9 +13,11 @@ const activos=()=>S.platos.filter(p=>p.activo!==false);
 const disp=p=>{const e=Object.entries(p.receta);if(!e.length)return 999;return Math.max(0,Math.floor(Math.min(...e.map(([i,c])=>insumo(i)?insumo(i).stock/c:0))+1e-6))};
 function lineInfo(l){
   const p=plato(l.id),mods=(l.mods||[]).map(m=>p.mods.find(x=>x.id===m)).filter(Boolean);
-  const receta={...p.receta};
+  /* l.rec: armado elegido al vender un surtido (ej. docena de sánguches surtidos): reemplaza la receta del plato */
+  const receta={...(l.rec&&Object.keys(l.rec).length?l.rec:p.receta)};
   mods.forEach(m=>{if(!m.ins||m.tipo==='nota')return;if(m.tipo==='quita')delete receta[m.ins];else receta[m.ins]=r3((receta[m.ins]||0)+m.cant)});
-  return{p,mods,receta,precio:p.precio+mods.reduce((a,m)=>a+(+m.precio||0),0)};
+  const detalle=l.rec?Object.entries(l.rec).filter(([,c])=>c>0).map(([i,c])=>`${c} ${insumo(i)?insumo(i).nombre:i}`):[];
+  return{p,mods,receta,detalle,precio:p.precio+mods.reduce((a,m)=>a+(+m.precio||0),0)};
 }
 function needFor(lines){const need={};lines.forEach(l=>{const{receta}=lineInfo(l);Object.entries(receta).forEach(([i,c])=>need[i]=r3((need[i]||0)+c*l.cant))});return need}
 function faltante(lines){for(const [ins,c] of Object.entries(needFor(lines))){const i=insumo(ins);if(!i||i.stock<c-1e-9)return i?i:{nombre:ins}}return null}
@@ -23,7 +25,7 @@ function armarPedido(o){
   const f=o.libre?null:faltante(o.lines);
   if(f){const pl=o.lines.map(l=>lineInfo(l)).find(x=>x.receta[f.id]);return{error:`No alcanza el stock para ${pl?pl.p.nombre:'el pedido'} (falta ${f.nombre})`}}
   const need=needFor(o.lines);
-  const items=o.lines.map(l=>{const x=lineInfo(l);return{id:x.p.id,nombre:x.p.nombre,precio:x.precio,cant:l.cant,mods:x.mods.map(m=>m.nombre),modIds:l.mods||[],area:x.p.area||'cocina'}});
+  const items=o.lines.map(l=>{const x=lineInfo(l);return{id:x.p.id,nombre:x.p.nombre,precio:x.precio,cant:l.cant,mods:x.mods.map(m=>m.nombre).concat(x.detalle||[]),modIds:l.mods||[],area:x.p.area||'cocina'}});
   const subtotal=items.reduce((a,i)=>a+i.precio*i.cant,0),envio=o.origen==='whatsapp'?S.envio:0;
   return{need,ped:{origen:o.origen,por:o.por||'',mesa:o.mesa||null,cliente:o.cliente||'',tel:o.tel||'',direccion:o.direccion||'',items,subtotal,envio,total:subtotal+envio,estado:'nuevo',medio:o.medio||null,cobrado:false,pideCuenta:false,consumo:need,anulado:false,nota:o.nota||''}};
 }
