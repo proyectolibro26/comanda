@@ -440,6 +440,7 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .vp .vp-s{font-size:12px;color:var(--muted)}
 .vcart{position:sticky;top:12px}.vcart .row{align-items:center}.vcart .tot{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
 .vcart .ln{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2)}.vcart .ln span{flex:1;min-width:0}.vcart .ln button{min-width:36px;padding:6px}
+.vcart .ln.promo{background:var(--acc2);border-radius:10px;padding:8px 10px;margin:4px 0}
 .vcart .ln .vpre{min-width:0;padding:0;font-size:13px;color:var(--muted);text-decoration:none;text-align:left}.vcart .ln .vpre b{color:var(--marca)}
 @media(max-width:860px){.vend{grid-template-columns:minmax(0,1fr)}.vend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vcart{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));top:auto;z-index:5;padding:12px 14px;box-shadow:0 -6px 24px rgba(0,0,0,.12)}.vcart.vacio{display:none}.vcart .lns{max-height:20vh;overflow:auto}.vcart h3{font-size:15px}.vcart .tot{font-size:22px}}
 .metas-hero{display:grid;gap:6px}.metas-hero .big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -1361,6 +1362,18 @@ function surtidoModal(p){pendingSurt=p.id;const d=surtDefault(p),T=surtTotal(p);
 <div style="display:grid;gap:8px">${Object.keys(p.receta).map(k=>{const i=insumo(k);return`<div class="row" style="gap:8px"><span style="flex:1">${esc(i?i.nombre:k)}<br><small class="muted">Hay ${i?r3(i.stock):0}</small></span><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="-1" aria-label="Uno menos">−</button><input data-surt="${k}" type="number" min="0" step="1" inputmode="numeric" value="${d[k]}" style="width:64px;text-align:center"><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="1" aria-label="Uno más">+</button></div>`}).join('')}</div>
 <div class="row" style="margin-top:10px"><span class="muted">Total</span><span id="surtsum" class="chip ok">${T} de ${T}</span></div>
 <div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="surtidoOk">Agregar</button></div>`)}
+/* promoción: varios productos juntos a un precio puesto a mano (ej. budín + pan dulce a $18.000) */
+function promoLista(){return[...document.querySelectorAll('[data-promo]')].reduce((a,x)=>{const c=Math.max(0,Math.floor(+x.value||0)),p=plato(x.dataset.promo);return a+(p?p.precio*c:0)},0)}
+function promoSuma(){const el=document.getElementById('promosum');if(!el)return;const l=promoLista(),n=[...document.querySelectorAll('[data-promo]')].reduce((a,x)=>a+Math.max(0,Math.floor(+x.value||0)),0);
+  el.textContent=n?`${n} producto${n===1?'':'s'} · precio de lista ${fmt(l)}`:'Elegí los productos de la promoción'}
+function promoModal(){BUSCA.promo='';const ps=activos().filter(p=>!p.surtido);
+  modal(`<h2>🎁 Promoción</h2><p class="muted" style="margin-top:0">Sumá los productos de la promo y poné el precio final. Se descuenta el stock de cada producto.</p>
+<label>Nombre de la promo<input id="promoNom" placeholder="Ej: Budín + pan dulce" maxlength="60"></label>
+${buscarHTML('promo','Buscar producto…')}<p class="muted" data-bvacio="promo" hidden>No hay productos con ese nombre.</p>
+<div style="display:grid;gap:8px;max-height:40vh;overflow:auto;margin:6px 0">${ps.map(p=>`<div class="row" style="gap:8px" data-bq="promo" data-q="${esc(norm(p.nombre+' '+p.cat))}"><span style="flex:1">${esc(p.nombre)}<br><small class="muted">${fmt(p.precio)}${stockTxt(p)?' · '+stockTxt(p):''}</small></span><button type="button" class="ghost" data-a="promoPaso" data-k="${p.id}" data-d="-1" aria-label="Uno menos">−</button><input data-promo="${p.id}" type="number" min="0" step="1" inputmode="numeric" value="0" style="width:56px;text-align:center"><button type="button" class="ghost" data-a="promoPaso" data-k="${p.id}" data-d="1" aria-label="Uno más">+</button></div>`).join('')}</div>
+<p class="muted" id="promosum" style="margin:6px 0">Elegí los productos de la promoción</p>
+<label>Precio de la promoción<input id="promoPrecio" inputmode="decimal" placeholder="Ej: 18000"></label>
+<div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="promoOk">Agregar a la venta</button></div>`)}
 /* buscador: filtra en la pantalla sin volver a dibujarla, así no se cierra el teclado */
 function buscarHTML(k,ph){return`<div class="buscador"><input type="search" data-buscar="${k}" value="${esc(BUSCA[k])}" placeholder="${ph}" autocomplete="off" enterkeyhint="search" aria-label="${ph}"></div>`}
 function aplicarBusqueda(){for(const k of Object.keys(BUSCA)){const q=norm(BUSCA[k]),ws=q.split(/\s+/).filter(Boolean);let n=0,tot=0;
@@ -1372,7 +1385,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
 <div class="vend"><div>
 ${buscarHTML('vender','Buscar producto…')}
@@ -1381,7 +1394,7 @@ ${buscarHTML('vender','Buscar producto…')}
 <div class="vend-grid">${ver.map(p=>{const s=stockTxt(p),c=enCarro(p.id);
   return`<button class="vp card" data-a="vmas" data-id="${p.id}" data-bq="vender" data-cat="${esc(p.cat)}" data-q="${esc(norm(p.nombre+' '+p.cat))}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:''}${c?`<span class="vp-n">${c}</span>`:''}<span class="vp-t"><b>${esc(p.nombre)}</b><span class="price">${fmt(p.precio)}</span>${s?`<span class="vp-s">${s}</span>`:''}</span></button>`}).join('')||'<p class="muted">No hay productos activos. Cargalos en Productos y recetas.</p>'}</div></div>
 <div class="card vcart${n?'':' vacio'}"><div class="row"><h3 style="margin:0">Venta</h3>${n?'<button class="small ghost" data-a="vvaciar">Vaciar</button>':''}</div>
-<div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);return`<div class="ln"><span>${esc(x.p.nombre)}<br>${x.detalle.length?`<small class="muted">${esc(x.detalle.join(' · '))}</small><br>`:''}<button class="link vpre" data-a="vprecio" data-i="${i}" title="Cambiar el precio">${l.pm!=null?`<s>${fmt(x.lista)}</s> <b>${fmt(x.precio)}</b>`:fmt(x.precio)} c/u ✎</button>${l.pm!=null&&l.pmMotivo?`<br><small class="muted">${esc(l.pmMotivo)}</small>`:''}</span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
+<div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);if(l.promo){if(C.cart.findIndex(y=>y.promo&&y.promo.id===l.promo.id)!==i)return'';const ls=C.cart.filter(y=>y.promo&&y.promo.id===l.promo.id);return`<div class="ln promo"><span><b>🎁 ${esc(l.promo.nombre)}</b><br><small class="muted">${esc(ls.map(y=>`${y.cant}× ${plato(y.id).nombre}`).join(' + '))}</small><br><small class="muted"><s>${fmt(l.promo.lista)}</s> <b>${fmt(l.promo.precio)}</b></small></span><button class="ghost" data-a="promoQuitar" data-p="${l.promo.id}" aria-label="Quitar promoción">✕</button></div>`}return`<div class="ln"><span>${esc(x.p.nombre)}<br>${x.detalle.length?`<small class="muted">${esc(x.detalle.join(' · '))}</small><br>`:''}<button class="link vpre" data-a="vprecio" data-i="${i}" title="Cambiar el precio">${l.pm!=null?`<s>${fmt(x.lista)}</s> <b>${fmt(x.precio)}</b>`:fmt(x.precio)} c/u ✎</button>${l.pm!=null&&l.pmMotivo?`<br><small class="muted">${esc(l.pmMotivo)}</small>`:''}</span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
 <div class="row" style="margin-top:10px"><span class="muted">${n} producto${n===1?'':'s'}</span><span class="tot">${fmt(tot)}</span></div>
 <button class="primary" style="width:100%;margin-top:10px;padding:14px;font-size:17px" data-a="vcobrar" ${n?'':'disabled'}>Cobrar ${n?fmt(tot):''}</button></div></div>`}
 /* MÖR: metas y gastos del mes */
@@ -2092,6 +2105,20 @@ const A={
   vmenos(b){const l=C.cart[+b.dataset.i];if(l&&--l.cant<=0)C.cart.splice(+b.dataset.i,1);render()},
   vmasl(b){const l=C.cart[+b.dataset.i];if(l)l.cant++;render()},
   vvaciar(){C.cart=[];render()},
+  promo(){promoModal()},
+  promoPaso(b){const x=document.querySelector(`[data-promo="${b.dataset.k}"]`);if(!x)return;x.value=Math.max(0,Math.floor(+x.value||0)+(+b.dataset.d));promoSuma()},
+  promoQuitar(b){C.cart=C.cart.filter(l=>!(l.promo&&l.promo.id===b.dataset.p));render()},
+  promoOk(){const sel=[...document.querySelectorAll('[data-promo]')].map(x=>({id:x.dataset.promo,cant:Math.max(0,Math.floor(+x.value||0))})).filter(x=>x.cant>0&&plato(x.id));
+    if(!sel.length)return toast('Sumá al menos un producto',1);
+    const precio=Math.round(pnum(($('#promoPrecio')||{}).value));if(!(precio>0))return toast('Poné el precio de la promoción',1);
+    const lista=sel.reduce((a,x)=>a+plato(x.id).precio*x.cant,0);
+    const nombre=(($('#promoNom')||{}).value||'').trim()||sel.map(x=>plato(x.id).nombre).join(' + ');
+    /* el precio se reparte entre los productos en proporción a su precio de lista, así cada producto queda bien en los reportes */
+    const lines=[];sel.forEach(x=>{const p=plato(x.id);for(let k=0;k<x.cant;k++)lines.push({id:x.id,lista:p.precio})});
+    let resto=precio;lines.forEach((l,k)=>{l.pm=k===lines.length-1?resto:Math.round(lista?precio*l.lista/lista:precio/lines.length);resto-=l.pm});
+    const pid=uid(),promo={id:pid,nombre,precio,lista};
+    lines.forEach(l=>{const ex=C.cart.find(y=>y.promo&&y.promo.id===pid&&y.id===l.id&&y.pm===l.pm);if(ex)ex.cant++;else C.cart.push({id:l.id,cant:1,mods:[],pm:l.pm,pmMotivo:'Promo: '+nombre,promo})});
+    C.mesa=0;closeModal();render()},
   vprecio(b){const i=+b.dataset.i,l=C.cart[i];if(!l)return;const x=lineInfo(l);
     modal(`<h2>Precio de ${esc(x.p.nombre)}</h2><p class="muted" style="margin-top:0">Precio de lista: <b>${fmt(x.lista)}</b> por unidad. Cambialo para esta venta (promos, combos). Queda registrado en Control de movimientos.</p>
 <form data-f="vprecioOk"><input type="hidden" name="i" value="${i}"><label>Precio por unidad<input name="pm" inputmode="decimal" value="${l.pm!=null?l.pm:''}" placeholder="${x.lista}" required autofocus></label>
@@ -2101,7 +2128,8 @@ const A={
   vcobrar(){if(!C.cart.length)return;if(!S.turno){tab='caja';render();return toast('Primero abrí la caja',1)}
     const ped=crearPedido({origen:'mostrador',por:yo(),cliente:'Mostrador',lines:C.cart.map(l=>({id:l.id,cant:l.cant,mods:l.mods||[],rec:l.rec,pm:l.pm,pmMotivo:l.pmMotivo})),libre:true});
     if(ped.error)return toast(ped.error,1);
-    ped.items.filter(it=>it.precioLista!=null).forEach(it=>audit('Precio cambiado',`#${ped.num} ${it.cant}× ${it.nombre}: ${fmt(it.precioLista)} → ${fmt(it.precio)}${it.precioMotivo?' · '+it.precioMotivo:''}`,(it.precioLista-it.precio)*it.cant));ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
+    const promos=[...new Map(C.cart.filter(l=>l.promo).map(l=>[l.promo.id,l.promo])).values()];promos.forEach(pr=>audit('Promoción',`#${ped.num} ${pr.nombre}: ${fmt(pr.lista)} → ${fmt(pr.precio)}`,pr.lista-pr.precio));
+    ped.items.filter(it=>it.precioLista!=null&&!String(it.precioMotivo||'').startsWith('Promo: ')).forEach(it=>audit('Precio cambiado',`#${ped.num} ${it.cant}× ${it.nombre}: ${fmt(it.precioLista)} → ${fmt(it.precio)}${it.precioMotivo?' · '+it.precioMotivo:''}`,(it.precioLista-it.precio)*it.cant));ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
   produccion(){/* una fila por stock: los packs (x6, x12) usan el mismo stock que la unidad, así que no se repiten (antes el campo repetido pisaba lo cargado) */
     const vistos=new Set(),ins=[];activos().forEach(p=>{const st=stockDe(p);if(st&&!vistos.has(st.id)){vistos.add(st.id);ins.push(st)}});
     modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto (los packs x6 y x12 y los surtidos salen de estas mismas unidades).</p>${BUSCA.prod='',buscarHTML('prod','Buscar producto…')}<p class="muted" data-bvacio="prod" hidden>No hay productos con ese nombre.</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ins.map(st=>`<label class="row" style="gap:10px" data-bq="prod" data-q="${esc(norm(st.nombre))}"><span style="flex:1">${esc(st.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
@@ -2955,6 +2983,7 @@ document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f||!F[f])r
 document.addEventListener('input',e=>{
   const bq=e.target.dataset&&e.target.dataset.buscar;if(bq){BUSCA[bq]=e.target.value;aplicarBusqueda();return}
   if(e.target.dataset&&e.target.dataset.surt){surtSuma();return}
+  if(e.target.dataset&&e.target.dataset.promo){promoSuma();return}
   const k=e.target.dataset.cb;if(k&&CB){if(k==='desc')CB.desc=e.target.value;else if(k==='tel')CB.tel=e.target.value;else if(k==='usarPts')CB.usarPts=e.target.checked;else CB.pagos[k.slice(5)]=e.target.value;$('#cbsum').innerHTML=cbResumen();if(k!=='usarPts'&&$('#cbpts'))$('#cbpts').innerHTML=cbPtsHTML()}
   if(E&&e.target.closest('.mod')&&(e.target.dataset.e||e.target.dataset.er)){readE();const ec=$('#ecost');if(ec)ec.innerHTML=eCosto();if(e.target.dataset.er){const eq=$('#equedan');if(eq)eq.innerHTML=eQuedan()}}
 });
