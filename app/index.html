@@ -2066,6 +2066,8 @@ function carritoModal(){
 
 /* ---------- acciones ---------- */
 const A={
+  borrarEgreso(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿Borrar este gasto?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)} · ${hm(e.ts)} · ${esc(e.por)}</p><p class="muted">Se saca de la caja. Queda anotado en Control de movimientos.</p><label>Motivo<input id="motivo" placeholder="Ej: cargado dos veces"></label><div class="btns"><button class="ghost" data-a="close">No</button><button class="primary" data-a="borrarEgresoOk" data-i="${b.dataset.i}" data-id="${esc(e.id||'')}">Sí, borrar</button></div>`)},
+  borrarEgresoOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);let i=b.dataset.id?S.egresos.findIndex(x=>x.id===b.dataset.id):-1;if(i<0)i=+b.dataset.i;const e=S.egresos[i];if(!e)return;S.egresos.splice(i,1);audit('Gasto borrado',`${e.concepto} · ${m.trim()}`,e.monto);closeModal();save();render();toast('Gasto borrado ✓')},
   closeOv(b,e){if(e.target===b)closeModal()},
   close(){closeModal()},
   tab(b){const t=b.dataset.t;if(t!==tab){TABH.push(tab);if(TABH.length>20)TABH.shift()}tab=t;MAS=false;render();scrollTo(0,0)},
@@ -2440,8 +2442,6 @@ const F={
   abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de turno',yo(),m);save();render();toast('Turno abierto ✓')},
   cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Turno cerrado · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:'Turno cerrado ✓')},
   arqueo(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);S.arqueo={monto:m,ts:Date.now(),por:yo()};audit('Arqueo','Efectivo contado',m);save();render();toast('Arqueo guardado ✓')},
-  borrarEgreso(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿Borrar este gasto?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)} · ${hm(e.ts)} · ${esc(e.por)}</p><p class="muted">Se saca de la caja. Queda anotado en Control de movimientos.</p><label>Motivo<input id="motivo" placeholder="Ej: cargado dos veces"></label><div class="btns"><button class="ghost" data-a="close">No</button><button class="primary" data-a="borrarEgresoOk" data-i="${b.dataset.i}" data-id="${esc(e.id||'')}">Sí, borrar</button></div>`)},
-  borrarEgresoOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);let i=b.dataset.id?S.egresos.findIndex(x=>x.id===b.dataset.id):-1;if(i<0)i=+b.dataset.i;const e=S.egresos[i];if(!e)return;S.egresos.splice(i,1);audit('Gasto borrado',`${e.concepto} · ${m.trim()}`,e.monto);closeModal();save();render();toast('Gasto borrado ✓')},
   egreso(d){const m=pnum(d.monto);if(!(m>0))return toast('Monto inválido',1);S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:d.concepto,monto:m,ts:Date.now(),por:yo()});audit('Egreso',d.concepto,m);save();render();toast('Egreso registrado')},
   merma(d){const e=registrarMerma(d.ins,pdec(d.cant),d.motivo);if(e)return toast(e,1);render();toast('Merma registrada')},
   apertura(d){const m=pnum(d.monto);S.apertura=m;audit('Apertura de caja','Cambio inicial',m);save();closeModal();render()},
