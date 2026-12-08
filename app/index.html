@@ -430,7 +430,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .lhead .mor-logo{color:var(--sobre)}.lhead .mor-logo b{font-size:44px}.lhead .mor-logo i{color:var(--sobre);font-size:28px;opacity:.9}
 /* vender (mostrador rápido) */
 .vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
-.vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
+.vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+@media(hover:hover) and (pointer:fine){.vend-cats{flex-wrap:wrap;overflow:visible}.kpis.dias{scrollbar-width:thin}}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
 .buscador{margin:0 0 10px}.buscador input{width:100%;font-size:16px;padding:11px 14px;border-radius:12px}
 [data-bq][hidden],[data-bvacio][hidden]{display:none!important}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
@@ -1636,6 +1637,7 @@ async function eFotoArchivo(file){if(!E||!file)return;if(!/^image\//.test(file.t
     toast('Foto lista: tocá "Guardar plato"')}
   catch(e){toast(e.message||'No se pudo subir la foto, probá de nuevo',1)}
   finally{if(E){E.subiendo=false;pinta()}}}
+document.addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('.kpis.dias,.vend-cats');if(!el||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||el.scrollWidth<=el.clientWidth)return;const max=el.scrollWidth-el.clientWidth;if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max))return;e.preventDefault();el.scrollLeft+=e.deltaY},{passive:false});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-efoto]')){const f=e.target.files&&e.target.files[0];e.target.value='';eFotoArchivo(f)}});
 function readE(){
   document.querySelectorAll('[data-e]').forEach(el=>E[el.dataset.e]=el.value);
