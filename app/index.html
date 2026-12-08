@@ -283,7 +283,7 @@ button.mp{background:#009ee3;color:#fff;border-color:#009ee3;font-weight:700}
 .bar b{font-size:10px;color:var(--ink);font-weight:600;margin-bottom:2px}
 .cls-estrella{background:var(--okbg);color:var(--ok)}.cls-caballo{background:var(--warnbg);color:var(--warn)}.cls-enigma{background:var(--bluebg);color:var(--blue)}.cls-perro{background:var(--badbg);color:var(--bad)}
 /* modal / toast */
-.ov{position:fixed;inset:0;background:rgba(2,6,23,.6);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:40}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.62);display:grid;place-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));z-index:40}
 .mod{background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35);border-radius:16px;padding:20px;width:100%;max-width:460px;max-height:92vh;max-height:calc(100dvh - 32px - env(safe-area-inset-bottom));overscroll-behavior:contain;overflow:auto}
 .mod>.btns:last-child{position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px 16px;background:var(--card);border-top:1px solid var(--line);z-index:1}
 .mod.wide{max-width:720px}
@@ -376,7 +376,7 @@ button.instalar.ancho{display:block;width:calc(100% - 48px);margin-top:14px}
   .bnav button.on{color:var(--ink)}
   .bnav button.on .i{filter:none;opacity:1;background:var(--acc2);border-radius:99px;padding:2px 14px}
   .bnav .b{display:inline-block;min-width:17px;padding:0 4px;border-radius:99px;background:var(--marca);color:var(--sobre);font-size:10px;line-height:17px;font-weight:800;text-align:center}
-  .sheet-ov{display:block;position:fixed;inset:0;z-index:31;background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
+  .sheet-ov{display:block;position:fixed;inset:0;z-index:31;background:rgba(2,6,23,.55)}
   .sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto;animation:sube .22s ease-out;box-shadow:0 -20px 50px rgba(0,0,0,.35)}
   @keyframes sube{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
   .sheet-asa{width:42px;height:5px;border-radius:9px;background:var(--line3);margin:0 auto 14px}
@@ -1655,7 +1655,8 @@ async function eFotoArchivo(file){if(!E||!file)return;if(!/^image\//.test(file.t
     toast('Foto lista: tocá "Guardar plato"')}
   catch(e){toast(e.message||'No se pudo subir la foto, probá de nuevo',1)}
   finally{if(E){E.subiendo=false;pinta()}}}
-document.addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('.kpis.dias,.vend-cats');if(!el||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||el.scrollWidth<=el.clientWidth)return;const max=el.scrollWidth-el.clientWidth;if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max))return;e.preventDefault();el.scrollLeft+=e.deltaY},{passive:false});
+function ruedaHorizontal(e){const el=e.currentTarget;if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||el.scrollWidth<=el.clientWidth)return;const max=el.scrollWidth-el.clientWidth;if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max))return;e.preventDefault();el.scrollLeft+=e.deltaY}
+function engancharRueda(){document.querySelectorAll('.kpis.dias').forEach(el=>{if(!el.__rueda){el.__rueda=1;el.addEventListener('wheel',ruedaHorizontal,{passive:false})}})}
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-efoto]')){const f=e.target.files&&e.target.files[0];e.target.value='';eFotoArchivo(f)}});
 function readE(){
   document.querySelectorAll('[data-e]').forEach(el=>E[el.dataset.e]=el.value);
@@ -2062,7 +2063,7 @@ const V={vender:vVender,metas:vMetas,reservas:vReservas,cierre:vCierre,salon:vSa
 function render(){
   const app=$('#app');document.body.classList.remove('con-bnav');render2();const tf=document.getElementById('temaflot');if(tf)tf.remove();
   if(!pantallaMode&&!clienteMode&&!app.querySelector('header.top')){const d=document.createElement('div');d.id='temaflot';d.innerHTML=botonTema(1);document.body.appendChild(d)}
-  avisosStock();aplicarBusqueda();
+  avisosStock();aplicarBusqueda();engancharRueda();
   if(document.getElementById('qrfijo')&&MPC&&MPC.qr&&MPC.qr.estatico)dibujarQR('qrfijo',MPC.qr.estatico,140);
   if(!PUSH.intentado&&rol&&enNube()&&LID){PUSH.intentado=true;setTimeout(()=>pushActivar(true),3000)}
 }
