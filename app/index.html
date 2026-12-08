@@ -368,7 +368,7 @@ button.instalar.ancho{display:block;width:calc(100% - 48px);margin-top:14px}
   .who>*:not(.tema){display:none}
   nav{display:none}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .bnav button{flex:1;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11px;font-weight:600}
   .bnav .i{line-height:1;position:relative;display:inline-grid;place-items:center;opacity:.75}
   .bnav .i .ico{width:22px;height:22px}
@@ -433,7 +433,11 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
 .vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 @media(hover:hover) and (pointer:fine){.vend-cats{flex-wrap:wrap;overflow:visible}.kpis.dias{scrollbar-width:thin}}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
-.buscador{margin:0 0 10px}.buscador input{width:100%;font-size:16px;padding:11px 14px;border-radius:12px}
+.buscador{margin:0 0 10px}
+.vc-tog{display:none}
+.buscador input{scroll-margin-top:80px}.vend-grid .vp{margin:0}
+@media(max-width:860px){.vc-tit{display:none}}
+@media(max-width:860px){body:has(.buscador input:focus) .bnav,body:has(.buscador input:focus) .vcart{display:none}.vcart:not(.abierta) .lns,.vcart:not(.abierta) .vc-sum{display:none}.vcart:not(.abierta){padding:10px 14px}.vcart:not(.abierta) .vc-cobrar{margin-top:8px!important;padding:11px!important;font-size:16px!important}.vc-tog{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;color:inherit}.vc-tog small{color:var(--muted);font-weight:600}}.buscador input{width:100%;font-size:16px;padding:11px 14px;border-radius:12px}
 [data-bq][hidden],[data-bvacio][hidden]{display:none!important}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
 .vp{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border-radius:14px;min-height:96px;transition-property:scale,box-shadow;transition-duration:.12s;transition-timing-function:ease-out}
@@ -589,6 +593,7 @@ if(ls('taca-modo')==='demo')LID='';
 const CLID=QS.get('l')||'';            // local del QR (celular del cliente)
 const NB=crearNube();
 const SY={ver:0,base:null,pend:false,pushing:false,estado:'',t:null,escucha:false,info:null};
+let VCART_AB=false;
 let pendRender=false,cartaOk=false,cartaError='';
 (()=>{try{const m=JSON.parse(ls(K+'-sync'));if(LID&&m&&m.id===LID&&m.S){SY.ver=m.ver;SY.base=m.base;S=m.S}}catch(e){}})();
 function cloudClient(){return !!(clienteMode&&NB&&CLID)}
@@ -1401,10 +1406,10 @@ ${buscarHTML('vender','Buscar producto…')}
 <p class="muted" data-bvacio="vender" hidden>No hay productos con ese nombre.</p>
 <div class="vend-grid">${ver.map(p=>{const s=stockTxt(p),c=enCarro(p.id);
   return`<button class="vp card" data-a="vmas" data-id="${p.id}" data-bq="vender" data-cat="${esc(p.cat)}" data-q="${esc(norm(p.nombre+' '+p.cat))}">${p.foto?`<img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async">`:''}${c?`<span class="vp-n">${c}</span>`:''}<span class="vp-t"><b>${esc(p.nombre)}</b><span class="price">${fmt(p.precio)}</span>${s?`<span class="vp-s">${s}</span>`:''}</span></button>`}).join('')||'<p class="muted">No hay productos activos. Cargalos en Productos y recetas.</p>'}</div></div>
-<div class="card vcart${n?'':' vacio'}"><div class="row"><h3 style="margin:0">Venta</h3>${n?'<button class="small ghost" data-a="vvaciar">Vaciar</button>':''}</div>
+<div class="card vcart${n?'':' vacio'}${VCART_AB?' abierta':''}"><div class="row"><h3 style="margin:0"><button type="button" class="vc-tog" data-a="vcartTog" aria-expanded="${VCART_AB}">Venta <small>${n} ${n===1?'producto':'productos'} · ${VCART_AB?'ocultar ▴':'ver ▾'}</small></button><span class="vc-tit">Venta</span></h3>${n?'<button class="small ghost" data-a="vvaciar">Vaciar</button>':''}</div>
 <div class="lns">${C.cart.map((l,i)=>{const x=lineInfo(l);if(l.promo){if(C.cart.findIndex(y=>y.promo&&y.promo.id===l.promo.id)!==i)return'';const ls=C.cart.filter(y=>y.promo&&y.promo.id===l.promo.id);return`<div class="ln promo"><span><b>🎁 ${esc(l.promo.nombre)}</b><br><small class="muted">${esc(ls.map(y=>`${y.cant}× ${plato(y.id).nombre}`).join(' + '))}</small><br><small class="muted"><s>${fmt(l.promo.lista)}</s> <b>${fmt(l.promo.precio)}</b></small></span><button class="ghost" data-a="promoQuitar" data-p="${l.promo.id}" aria-label="Quitar promoción">✕</button></div>`}return`<div class="ln"><span>${esc(x.p.nombre)}<br>${x.detalle.length?`<small class="muted">${esc(x.detalle.join(' · '))}</small><br>`:''}<button class="link vpre" data-a="vprecio" data-i="${i}" title="Cambiar el precio">${l.pm!=null?`<s>${fmt(x.lista)}</s> <b>${fmt(x.precio)}</b>`:fmt(x.precio)} c/u ✎</button>${l.pm!=null&&l.pmMotivo?`<br><small class="muted">${esc(l.pmMotivo)}</small>`:''}</span><button class="ghost" data-a="vmenos" data-i="${i}" aria-label="Uno menos">−</button><b style="min-width:22px;text-align:center">${l.cant}</b><button class="ghost" data-a="vmasl" data-i="${i}" aria-label="Uno más">+</button></div>`}).join('')||'<p class="muted" style="margin:10px 0">Tocá los productos para sumarlos.</p>'}</div>
-<div class="row" style="margin-top:10px"><span class="muted">${n} producto${n===1?'':'s'}</span><span class="tot">${fmt(tot)}</span></div>
-<button class="primary" style="width:100%;margin-top:10px;padding:14px;font-size:17px" data-a="vcobrar" ${n?'':'disabled'}>Cobrar ${n?fmt(tot):''}</button></div></div>`}
+<div class="row vc-sum" style="margin-top:10px"><span class="muted">${n} producto${n===1?'':'s'}</span><span class="tot">${fmt(tot)}</span></div>
+<button class="primary vc-cobrar" style="width:100%;margin-top:10px;padding:14px;font-size:17px" data-a="vcobrar" ${n?'':'disabled'}>Cobrar ${n?fmt(tot):''}</button></div></div>`}
 /* MÖR: metas y gastos del mes */
 let MG_TAB='local';
 const mesLindo=m=>{const [y,mm]=m.split('-').map(Number);return new Date(y,mm-1,1).toLocaleDateString('es-AR',{month:'long',year:'numeric'})};
@@ -2128,6 +2133,7 @@ const A={
   mas(b){const p=plato(b.dataset.id);if(p.mods.length){pendingMods=p.id;
       modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí cómo lo querés</p>${p.mods.map(m=>`<label class="chk"><input type="checkbox" value="${m.id}" data-modsel> ${esc(m.nombre)}<span>${+m.precio?'+'+fmt(m.precio):''}</span></label>`).join('')}
 <div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="modsOk">Agregar</button></div>`)}else addLine(p.id,[])},
+  vcartTog(){VCART_AB=!VCART_AB;render()},
   vcat(b){VCAT=b.dataset.c;BUSCA.vender='';render()},
   mgTab(b){MG_TAB=b.dataset.k;render()},
   mgPersona(){const n=(prompt('Nombre de la persona')||'').trim().slice(0,30);if(!n)return;S.metas.personas=S.metas.personas||[];if(!S.metas.personas.includes(n))S.metas.personas.push(n);MG_TAB=n;save();render()},
@@ -3025,6 +3031,7 @@ Object.assign(A,QR_ACC);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f||!F[f])return;e.preventDefault();F[f](Object.fromEntries(new FormData(e.target)),e.target)});
+document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.buscar&&innerWidth<=860)setTimeout(()=>{try{t.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}},250)});
 document.addEventListener('input',e=>{
   const bq=e.target.dataset&&e.target.dataset.buscar;if(bq){BUSCA[bq]=e.target.value;aplicarBusqueda();return}
   if(e.target.dataset&&e.target.dataset.surt){surtSuma();return}
