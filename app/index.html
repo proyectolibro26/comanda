@@ -510,7 +510,7 @@ const K='comanda-demo-v2';
 const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
 /* MÖR vende por PedidosYa: esos cobros no entran a la caja, PedidosYa los liquida a los 7 días */
 if(MOR)MEDIO.pedidosya='🛵 PedidosYa (cobra a 7 días)';
-const DEEG={caja:'💵 Efectivo de la caja de hoy',guardado:'🏦 Efectivo guardado (días anteriores)',transferencia:'🔁 Transferencia',mp:'📱 Mercado Pago',tarjeta:'💳 Tarjeta'};
+const DEEG={caja:'💵 Efectivo de la caja de hoy',guardado:'👛 Efectivo aparte / billetera',transferencia:'🔁 Transferencia',mp:'📱 Mercado Pago',tarjeta:'💳 Tarjeta'};
 const egDe=e=>DEEG[e.de]?e.de:(MOR?'guardado':'caja'),egCaja=e=>egDe(e)==='caja';
 const DIA7=7*864e5;
 function peyaPend(){return(S.peyaPend||[]).concat(S.cobros.filter(c=>!c.anulado&&!c.peyaOk&&(c.pagos.pedidosya||0)>0).map(c=>({id:c.id,ts:c.ts,monto:c.pagos.pedidosya,grupo:c.grupo}))).sort((a,b)=>a.ts-b.ts)}
@@ -1013,6 +1013,7 @@ function chipPrueba(){if(rol!=='dueno')return'';const p=infoPlan();if(p&&p.est==
   if(p&&p.plan==='activo')return p.dias!==null&&p.dias<=5?`<button class="chip warn" data-a="verPlanes">Abono: vence en ${p.dias} día${p.dias>1?'s':''}</button>`:'';
   const d=diasPrueba();if(d===null)return'';if(d>0)return`<button class="chip ${d<=3?'warn':''}" data-a="verPlanes">Prueba: ${d} día${d>1?'s':''}</button>`;return d<=0?'<span class="chip bad">Prueba vencida</span>':`<span class="chip ${d<=3?'warn':''}">Prueba: ${d} día${d>1?'s':''}</span>`}
 
+function sesionGuardada(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));const u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.id)return u}}}catch(e){}return null}
 async function arrancarCuentas(){
   try{const ep=JSON.parse(ls('taca-espera-pago')||'null');if(ep||QS_PRE('pago')==='ok'){SY.esperaPago={ts:Date.now(),antes:ep?ep.antes:''};SY.infoTs=0;ls('taca-espera-pago',null);
     if(QS_PRE('pago')){history.replaceState(null,'',location.pathname+(QS_PRE('mock')?'?mock=1':''));setTimeout(()=>toast('Estamos confirmando tu pago con Mercado Pago… puede tardar unos minutos.'),800)}
@@ -1020,7 +1021,8 @@ async function arrancarCuentas(){
   if(modoDemo()&&!cloudClient()&&!S.demoLista&&!S.pedidos.length&&!S.cobros.length){try{demoVentas()}catch(e){}S.demoLista=true;save();render()}
   if(modoDemo()||cloudClient()){AUTH.cargando=false;return}
   if(EQ){AUTH.user={id:'equipo',email:EQ.e||'Equipo',equipo:true};AUTH.cargando=false;conectar();render();return}
-  try{AUTH.user=await NB.auth.sesion()}catch(e){AUTH.user=null}
+  // Con señal floja la sesión puede tardar en renovarse: después de 4 s se entra con la sesión guardada en el equipo y se actualiza sola cuando conecta.
+  try{AUTH.user=await Promise.race([NB.auth.sesion(),new Promise(ok=>setTimeout(()=>ok(sesionGuardada()),4000))])}catch(e){AUTH.user=sesionGuardada()}
   AUTH.cargando=false;
   NB.auth.onCambio((ev,u)=>{if(ev==='PASSWORD_RECOVERY'){AUTH.recuperando=true}
     const antes=AUTH.user&&AUTH.user.id;AUTH.user=u;
@@ -1544,7 +1546,7 @@ ${dueno?`<section class="card saldo"><h2>💵 Efectivo en el cajón <span class=
 ${S.arqueo?`<div class="row"><span>Contado por ${esc(S.arqueo.por)} (${fechaCorta(S.arqueo.ts)} ${hm(S.arqueo.ts)})</span><span>${fmt(S.arqueo.monto)}</span></div>
 <div class="row"><b>Diferencia</b><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${S.arqueo.monto-c.saldo===0?'Justo ✓':(S.arqueo.monto-c.saldo>0?'Sobran ':'Faltan ')+fmt(Math.abs(S.arqueo.monto-c.saldo))}</b></div>`:''}
 ${formArqueo()}
-${c.egOtros?(()=>{const o=S.egresos.filter(e=>!egCaja(e)),a=Math.min(...o.map(e=>e.ts)),b=Math.max(...o.map(e=>e.ts));return`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con plata guardada, transferencia u otros medios ${fechaCorta(a)===fechaCorta(b)?'del '+fechaCorta(a):'del '+fechaCorta(a)+' al '+fechaCorta(b)}: <b>${fmt(c.egOtros)}</b> (${o.length} ${o.length===1?'pago':'pagos'}, el detalle está en Pagos / egresos). No se restan del cajón.</p>`})():''}</section>`
+${c.egOtros?(()=>{const o=S.egresos.filter(e=>!egCaja(e)),a=Math.min(...o.map(e=>e.ts)),b=Math.max(...o.map(e=>e.ts));return`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con efectivo aparte, transferencia u otros medios ${fechaCorta(a)===fechaCorta(b)?'del '+fechaCorta(a):'del '+fechaCorta(a)+' al '+fechaCorta(b)}: <b>${fmt(c.egOtros)}</b> (${o.length} ${o.length===1?'pago':'pagos'}, el detalle está en Pagos / egresos). No se restan del cajón.</p>`})():''}</section>`
 :`<section class="card lock">🔒<div><b>Saldo de caja oculto</b><small>El total y el saldo final de caja solo los ve el titular del negocio.</small></div></section>`}
 ${vEgresos(c,dueno)}
 ${dueno&&MOR?vPeya():''}

@@ -2,7 +2,7 @@
 // La página y nucleo.js: primero la red (así siempre llega la última versión) y si no hay, la copia guardada.
 // Librerías y tipografías de otros sitios: la copia guardada, y se actualiza por detrás.
 // Nunca se guardan /api ni Supabase: esos datos los maneja la app con su propia cola de cambios.
-const CACHE = 'taca-v32';
+const CACHE = 'taca-v33';
 const BASE = ['/app', '/nucleo.js', '/manifest.webmanifest', '/icono-192.png', '/icono-512.png'];
 const CDN = [
   '/assets/js/qrcode.min.js',
@@ -27,10 +27,26 @@ self.addEventListener('fetch', e => {
   const propio = u.origin === self.location.origin;
   if (propio && (r.mode === 'navigate' || u.pathname === '/nucleo.js')) {
     const clave = r.mode === 'navigate' && /^\/app(\/|\/index\.html)?$/.test(u.pathname) ? '/app' : r.mode === 'navigate' && /^\/mor\/?$/.test(u.pathname) ? '/mor' : u.pathname;
-    e.respondWith(fetch(r).then(res => {
+    // Primero la red, pero si tarda más de 4 segundos (señal floja) se abre la copia guardada y la red la actualiza por detrás.
+    const red = fetch(r).then(res => {
       if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(clave, copia)); }
       return res;
-    }).catch(() => caches.match(clave).then(x => x || (clave.startsWith('/app') ? caches.match('/app') : Response.error()))));
+    });
+    const guardada = () => caches.match(clave).then(x => x || (clave.startsWith('/app') ? caches.match('/app') : undefined));
+    e.respondWith(new Promise(ok => {
+      let listo = false;
+      const t = setTimeout(() => guardada().then(x => { if (x && !listo) { listo = true; ok(x); } }), 4000);
+      red.then(res => { if (!listo) { listo = true; clearTimeout(t); ok(res); } })
+        .catch(() => guardada().then(x => { if (!listo) { listo = true; clearTimeout(t); ok(x || Response.error()); } }));
+    }));
+    return;
+  }
+  // Fotos, logo, tipografías y scripts propios: la copia guardada al instante y se actualiza por detrás.
+  if (propio && (/^\/mor\/(fotos\/|logo|icono)/.test(u.pathname) || u.pathname.startsWith('/assets/'))) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(r).then(x => {
+      const red = fetch(r).then(res => { if (res && res.ok) c.put(r, res.clone()); return res; }).catch(() => x);
+      return x || red;
+    })));
     return;
   }
   if (!propio && /cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) {
