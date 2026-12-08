@@ -91,6 +91,7 @@ main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
 .login .tc{font-size:44px;margin:6px 0 2px}
 .login form{display:grid;gap:10px;margin:18px 0 10px}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px}
+.estado-caja{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-color:var(--marca)}.estado-caja.abierta{border-color:var(--ok)}.estado-caja .chip{margin-right:6px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .kpis.dias{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;overscroll-behavior-x:contain}.kpis.dias .kpi{flex:0 0 170px;scroll-snap-align:start}
 .kpi{background:var(--card);box-shadow:var(--sombra);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
@@ -1392,8 +1393,8 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`Caja abierta · ${esc(S.turno.cajera)} · vendido hoy ${fmt(hoyV)}`:'La caja está cerrada'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
-${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="tab" data-t="caja">Abrir caja</button></div></div>`}
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
 <div class="vend"><div>
 ${buscarHTML('vender','Buscar producto…')}
 <div class="vend-cats"><button class="${VCAT?'':'sel'}" data-a="vcat" data-c="">Todo</button>${cats.map(c=>`<button class="${VCAT===c?'sel':''}" data-a="vcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -1521,6 +1522,7 @@ function vCaja(){
   const cobs=S.cobros.concat((CAJAH.datos||[]).filter(x=>!vivos.has(x.ts+'|'+x.total+'|'+x.grupo))).sort((a,b)=>b.ts-a.ts);
   const dias=porDia(cobs),ncol=dueno?5:4;
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
+${barraCaja()}
 ${dueno?kpisVentas(dias):''}
 <div class="grid2 caja-cols"><div>
 <section class="card"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
@@ -1795,14 +1797,15 @@ function vImpresora(){const m=ls('taca-autoprint')||'off';return`<section class=
 function calcTurno(t){const cobs=S.cobros.filter(c=>!c.anulado&&c.turno===t.id),ef=cobs.reduce((a,c)=>a+(c.pagos.efectivo||0),0),eg=S.egresos.filter(e=>e.turno===t.id&&egCaja(e)).reduce((a,e)=>a+e.monto,0);
   return{n:cobs.length,ef,eg,ventas:cobs.reduce((a,c)=>a+c.total+c.propina,0),esperado:t.apertura+ef-eg}}
 function sugApertura(){const u=S.turnos[S.turnos.length-1];return u?u.contado:S.apertura}
+function barraCaja(){return S.turno?`<div class="card estado-caja abierta"><span><span class="chip ok">Caja abierta</span> <b>${esc(S.turno.cajera)}</b> desde las ${hm(S.turno.inicio)}${rol==='dueno'?` · arrancó con ${fmt(S.turno.apertura)}`:''}</span><button class="primary" data-a="cerrarTurno">Cerrar caja y contar</button></div>`
+  :`<div class="card estado-caja"><span><span class="chip warn">Caja cerrada</span> Abrila antes de vender: contás el efectivo con el que arranca el cajón.</span><button class="primary" data-a="abrirCaja">Abrir caja</button></div>`}
 function vTurno(dueno){
   let h='';
-  if(!S.turno)h=`<section class="card"><h2>Turno de caja</h2><p class="muted" style="margin-top:0">No hay ningún turno abierto. Abrilo antes de cobrar: así cada cajera rinde lo suyo.</p>
-<form data-f="abrirTurno" class="inline"><label>Efectivo con el que arranca el cajón<input name="monto" inputmode="decimal" value="${sugApertura()}" required></label><button class="primary">Abrir mi turno</button></form></section>`;
+  if(!S.turno)h='';
   else{const x=calcTurno(S.turno);h=`<section class="card"><h2>Turno de caja <span class="chip ok">abierto</span></h2><div class="row"><span><b>${esc(S.turno.cajera)}</b></span><span>desde las ${hm(S.turno.inicio)}</span></div><div class="row"><span>Cobros en este turno</span><b>${x.n}</b></div>
 ${dueno?`<div class="row"><span>Arrancó con</span><b>${fmt(S.turno.apertura)}</b></div><div class="row"><span>Efectivo que debería haber</span><b>${fmt(x.esperado)}</b></div>`:''}
-<div class="btns"><button class="primary" data-a="cerrarTurno">Cerrar turno y contar la caja</button></div></section>`}
-  if(S.turnos.length)h+=`<section class="card"><h2>Turnos cerrados hoy</h2>${S.turnos.map(t=>dueno?`<div class="row"><span><b>${esc(t.cajera)}</b><small>${hm(t.inicio)} a ${hm(t.fin)} · ${t.n} cobros · ${fmt(t.ventas)}</small></span><span style="text-align:right"><small>Esperado ${fmt(t.esperado)} · contó ${fmt(t.contado)}</small><b class="${t.diferencia<0?'badt':'ok'}">${t.diferencia===0?'Justo ✓':(t.diferencia>0?'Sobran ':'Faltan ')+fmt(Math.abs(t.diferencia))}</b></span></div>`
+<div class="btns"><button class="primary" data-a="cerrarTurno">Cerrar caja y contar</button></div></section>`}
+  if(S.turnos.length)h+=`<section class="card"><h2>Cajas cerradas hoy</h2>${S.turnos.map(t=>dueno?`<div class="row"><span><b>${esc(t.cajera)}</b><small>${hm(t.inicio)} a ${hm(t.fin)} · ${t.n} cobros · ${fmt(t.ventas)}</small></span><span style="text-align:right"><small>Esperado ${fmt(t.esperado)} · contó ${fmt(t.contado)}</small><b class="${t.diferencia<0?'badt':'ok'}">${t.diferencia===0?'Justo ✓':(t.diferencia>0?'Sobran ':'Faltan ')+fmt(Math.abs(t.diferencia))}</b></span></div>`
     :`<div class="row"><span>${esc(t.cajera)} · ${hm(t.inicio)} a ${hm(t.fin)}</span><span class="chip ok">Cerrado ✓</span></div>`).join('')}</section>`;
   return h;
 }
@@ -2161,7 +2164,7 @@ const A={
 <label>Motivo (opcional)<input name="motivo" value="${esc(l.pmMotivo||'')}" placeholder="Ej: promo budín + pan dulce"></label>
 <div class="btns">${l.pm!=null?'<button type="button" class="ghost" data-a="vprecioLista" data-i="'+i+'">Volver al precio de lista</button>':''}<button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
   vprecioLista(b){const l=C.cart[+b.dataset.i];if(l){delete l.pm;delete l.pmMotivo}closeModal();render()},
-  vcobrar(){if(!C.cart.length)return;if(!S.turno){tab='caja';render();return toast('Primero abrí la caja',1)}
+  vcobrar(){if(!C.cart.length)return;if(!S.turno){toast('Primero abrí la caja',1);return A.abrirCaja()}
     const ped=crearPedido({origen:'mostrador',por:yo(),cliente:'Mostrador',lines:C.cart.map(l=>({id:l.id,cant:l.cant,mods:l.mods||[],rec:l.rec,pm:l.pm,pmMotivo:l.pmMotivo})),libre:true});
     if(ped.error)return toast(ped.error,1);
     const promos=[...new Map(C.cart.filter(l=>l.promo).map(l=>[l.promo.id,l.promo])).values()];promos.forEach(pr=>audit('Promoción',`#${ped.num} ${pr.nombre}: ${fmt(pr.lista)} → ${fmt(pr.precio)}`,pr.lista-pr.precio));
@@ -2219,8 +2222,9 @@ const A={
   tomarMesa(b){C.mesa=+b.dataset.n;C.cart=[];S.llamados=S.llamados.filter(l=>l.mesa!==C.mesa);save();closeModal();tab='tomar';render();scrollTo(0,0)},
   kArea(b){kArea=b.dataset.k;render()},
   avanzar(b){const p=S.pedidos.find(p=>p.id===b.dataset.id);if(p){avanzar(p);render()}},
-  cobrar(b){if(!S.turno){closeModal();tab='caja';render();return toast('Primero abrí el turno de caja',1)}if(qrEnEspera(b.dataset.g))return A.qrVer(b);CB=null;cobroModal(b.dataset.g)},
-  cerrarTurno(){modal(`<h2>Cerrar turno</h2><p class="muted" style="margin-top:0">Contá todo el efectivo del cajón (billetes y monedas) y cargalo.${rol==='dueno'?'':' No vas a ver cuánto debería haber: eso lo controla el titular.'}</p><form data-f="cerrarTurno"><label>Efectivo contado<input name="monto" inputmode="decimal" required autocomplete="off"></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Cerrar turno</button></div></form>`)},
+  cobrar(b){if(!S.turno){closeModal();toast('Primero abrí la caja',1);return A.abrirCaja()}if(qrEnEspera(b.dataset.g))return A.qrVer(b);CB=null;cobroModal(b.dataset.g)},
+  abrirCaja(){modal(`<h2>Abrir caja</h2><p class="muted" style="margin-top:0">Contá el efectivo con el que arranca el cajón (el cambio).</p><form data-f="abrirTurno"><label>Efectivo en el cajón al abrir<input name="monto" inputmode="decimal" value="${sugApertura()}" required autocomplete="off"></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Abrir caja</button></div></form>`)},
+  cerrarTurno(){modal(`<h2>Cerrar caja</h2><p class="muted" style="margin-top:0">Contá todo el efectivo del cajón (billetes y monedas) y cargalo.${rol==='dueno'?'':' No vas a ver cuánto debería haber: eso lo controla el titular.'}</p><form data-f="cerrarTurno"><label>Efectivo contado<input name="monto" inputmode="decimal" required autocomplete="off"></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Cerrar caja</button></div></form>`)},
   cbProp(b){CB.prop=+b.dataset.p;cobroModal(CB.key)},
   cbTodo(b){const x=cbCalc();Object.keys(CB.pagos).forEach(m=>CB.pagos[m]='');CB.pagos[b.dataset.m]=String(x.aPagar);cobroModal(CB.key)},
   cbOk(){
@@ -2517,8 +2521,8 @@ const F={
     closeModal();render()},
   produccionOk(d){let n=0;const det=[];for(const [k,v] of Object.entries(d)){const q=Math.floor(+v||0);const i=insumo(k);if(i&&q>0){i.stock=r3(i.stock+q);n+=q;det.push(`${q} ${i.nombre}`)}}
     closeModal();if(!n)return;audit('Producción',det.join(', '));save();render();toast(`Sumaste ${n} unidades al stock ✓`)},
-  abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de turno',yo(),m);save();render();toast('Turno abierto ✓')},
-  cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Turno cerrado · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:'Turno cerrado ✓')},
+  abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de caja',yo(),m);closeModal();save();render();toast('Caja abierta ✓')},
+  cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Caja cerrada · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:rol==='dueno'?'Caja cerrada ✓ · Si terminó el día, cerralo en Cierre':'Caja cerrada ✓')},
   arqueo(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);S.arqueo={monto:m,ts:Date.now(),por:yo()};const df=Math.round(m-calc().saldo);audit('Arqueo','Efectivo contado',m);save();render();toast(rol==='dueno'?(df===0?'Arqueo guardado · la caja da justo ✓':`Arqueo guardado · ${df>0?'sobran':'faltan'} ${fmt(Math.abs(df))}`):'Arqueo guardado ✓')},
   borrarEgreso(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿Borrar este gasto?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)} · ${hm(e.ts)} · ${esc(e.por)}</p><p class="muted">Se saca de la caja. Queda anotado en Control de movimientos.</p><label>Motivo<input id="motivo" placeholder="Ej: cargado dos veces"></label><div class="btns"><button class="ghost" data-a="close">No</button><button class="primary" data-a="borrarEgresoOk" data-i="${b.dataset.i}" data-id="${esc(e.id||'')}">Sí, borrar</button></div>`)},
   borrarEgresoOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);let i=b.dataset.id?S.egresos.findIndex(x=>x.id===b.dataset.id):-1;if(i<0)i=+b.dataset.i;const e=S.egresos[i];if(!e)return;S.egresos.splice(i,1);audit('Gasto borrado',`${e.concepto} · ${m.trim()}`,e.monto);closeModal();save();render();toast('Gasto borrado ✓')},
