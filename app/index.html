@@ -430,7 +430,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .lhead .mor-logo{color:var(--sobre)}.lhead .mor-logo b{font-size:44px}.lhead .mor-logo i{color:var(--sobre);font-size:28px;opacity:.9}
 /* vender (mostrador rápido) */
 .vend{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.vend>div{min-width:0}
-.vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
+.vend-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+@media(hover:hover) and (pointer:fine){.vend-cats{flex-wrap:wrap;overflow:visible}.kpis.dias{scrollbar-width:thin}}.vend-cats button{flex:none;border-radius:99px;padding:8px 14px}
 .buscador{margin:0 0 10px}.buscador input{width:100%;font-size:16px;padding:11px 14px;border-radius:12px}
 [data-bq][hidden],[data-bvacio][hidden]{display:none!important}
 .vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
@@ -1504,9 +1505,20 @@ function porDia(cobs){const m=new Map();cobs.forEach(x=>{const k=diaDe(x.ts);if(
 function vendidoHoy(){return S.cobros.filter(c=>!c.anulado&&diaDe(c.ts)===diaDe(Date.now())).reduce((a,c)=>a+(c.total||0),0)}
 function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k),py=MOR?peyaPend():[];
   return`<div class="kpis dias"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${MOR?`<div class="kpi acc"><small>🛵 PedidosYa a cobrar</small><b>${fmt(py.reduce((a,x)=>a+x.monto,0))}</b><small>${(()=>{const v=py.filter(x=>x.ts+DIA7<=Date.now()).length,f=py.find(x=>x.ts+DIA7>Date.now());return !py.length?'nada pendiente':v?`${v} ya ${v>1?'deberían':'debería'} haber entrado`:'próximo: '+fechaCorta(f.ts+DIA7)})()}</small></div>`:''}${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
+/* ventas de días ya cerrados: se traen del historial para seguir viéndolas en Caja */
+const CAJAH={datos:null,cargando:false,t:0};
+async function cargarHistCaja(){if(CAJAH.cargando||(CAJAH.datos&&Date.now()-CAJAH.t<5*6e4))return;CAJAH.cargando=true;
+  try{const a=new Date(Date.now()-60*864e5),b=new Date(Date.now()+864e5);let ds=[];
+    if(enNube()&&LID&&NB&&NB.reporte)ds=await NB.reporte(LID,a.toISOString(),b.toISOString())||[];
+    else ds=JSON.parse(localStorage.getItem('taca-historial')||'[]').map(h=>h.data||{});
+    const vis=new Set(),out=[];ds.forEach(d=>(d.cobros||[]).forEach(x=>{const k=x.ts+'|'+x.total+'|'+x.grupo;if(!x.ts||vis.has(k))return;vis.add(k);out.push(Object.assign({},x,{hist:true,pagos:x.pagos||{},propina:x.propina||0,descuento:x.descuento||0}))}));
+    CAJAH.datos=out;CAJAH.t=Date.now()}catch(e){CAJAH.datos=CAJAH.datos||[]}
+  CAJAH.cargando=false;if(tab==='caja')render()}
 function vCaja(){
   const g=grupos(),c=calc(),dueno=rol==='dueno';
-  const cobs=S.cobros.slice().sort((a,b)=>b.ts-a.ts);
+  if(!CAJAH.datos||Date.now()-CAJAH.t>5*6e4)cargarHistCaja();
+  const vivos=new Set(S.cobros.map(x=>x.ts+'|'+x.total+'|'+x.grupo));
+  const cobs=S.cobros.concat((CAJAH.datos||[]).filter(x=>!vivos.has(x.ts+'|'+x.total+'|'+x.grupo))).sort((a,b)=>b.ts-a.ts);
   const dias=porDia(cobs),ncol=dueno?5:4;
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
 ${dueno?kpisVentas(dias):''}
@@ -1515,17 +1527,17 @@ ${dueno?kpisVentas(dias):''}
 <small>${x.peds.map(p=>`#${p.num}: ${p.items.map(itemTxt).join(', ')}${p.envio?' + envío':''}`).join(' · ')}</small>
 ${qrEnEspera(x.key)?`<div class="qr-esp"><span class="qr-dot" aria-hidden="true"></span>Esperando pago con QR · ${fmt(qrEnEspera(x.key).monto)}</div>`:''}<div class="btns">${qrEnEspera(x.key)?`<button class="btn-mpqr small" data-a="qrVer" data-g="${x.key}">Ver QR</button>`:`<button class="primary small" data-a="cobrar" data-g="${x.key}">Cobrar</button>`}<button class="small" data-a="imprimirPrecuenta" data-g="${x.key}">🖨 Precuenta</button>${dueno?`<button class="small ghost bad" data-a="anularGrupo" data-g="${x.key}">Anular</button>`:''}</div></div>`).join(''):'<p class="muted">No hay cuentas abiertas.</p>'}</section>
 <section class="card"><h2>Cobrados</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
-${dias.map(d=>`<tr class="dia"><td colspan="${ncol}"><b>${d.label}</b>${dueno?`<span>${d.n} ${d.n===1?'venta':'ventas'} · <b>${fmt(d.total)}</b></span>`:''}</td></tr>${d.cobs.map(x=>`<tr class="${x.anulado?'off':''}"><td>${hm(x.ts)}<small>${fechaCorta(x.ts)}</small></td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)} <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>${x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}</section>
+${dias.map(d=>`<tr class="dia"><td colspan="${ncol}"><b>${d.label}</b>${dueno?`<span>${d.n} ${d.n===1?'venta':'ventas'} · <b>${fmt(d.total)}</b></span>`:''}</td></tr>${d.cobs.map(x=>`<tr class="${x.anulado?'off':''}"><td>${hm(x.ts)}<small>${fechaCorta(x.ts)}</small></td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)}${x.hist?'':` <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>`}${x.hist?'':x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado||x.hist?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}${(CAJAH.datos||[]).length?'<small class="muted" style="display:block;margin-top:8px">Los días ya cerrados se muestran para consultar; no se pueden anular ni facturar desde acá.</small>':''}</section>
 </div><div>
-${dueno?`<section class="card saldo"><h2>💵 Efectivo en el cajón <span class="chip">solo titular</span></h2>
+${dueno?`<section class="card saldo"><h2>💵 Efectivo en el cajón <span class="chip">solo titular</span></h2>${(()=>{const ts=[...S.cobros.map(x=>x.ts),...S.egresos.map(x=>x.ts)].filter(Boolean),d=ts.length?Math.min(...ts):Date.now(),nd=new Set(ts.map(diaDe)).size;return`<small class="muted" style="display:block;margin:-4px 0 8px">Cuenta desde el <b>${fechaCorta(d)}</b>${nd>1?` · junta ${nd} días sin cerrar. Para que arranque de cero cada día, cerrá el día en <b>Cierre</b>.`:''}</small>`})()}
 <div class="row"><span>Apertura (cambio)</span><span>${fmt(S.apertura)} <button class="link" data-a="editApertura">editar</button></span></div>
 <div class="row"><span>+ Cobros en efectivo</span><span>${fmt(c.porMedio.efectivo)}</span></div>
 <div class="row"><span>− Pagos sacados del cajón</span><span>${fmt(c.egCajaT)}</span></div>
 <div class="row big"><b>Debería haber en el cajón</b><b>${fmt(c.saldo)}</b></div>
-${S.arqueo?`<div class="row"><span>Contado por ${esc(S.arqueo.por)} (${hm(S.arqueo.ts)})</span><span>${fmt(S.arqueo.monto)}</span></div>
+${S.arqueo?`<div class="row"><span>Contado por ${esc(S.arqueo.por)} (${fechaCorta(S.arqueo.ts)} ${hm(S.arqueo.ts)})</span><span>${fmt(S.arqueo.monto)}</span></div>
 <div class="row"><b>Diferencia</b><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${S.arqueo.monto-c.saldo===0?'Justo ✓':(S.arqueo.monto-c.saldo>0?'Sobran ':'Faltan ')+fmt(Math.abs(S.arqueo.monto-c.saldo))}</b></div>`:''}
 ${formArqueo()}
-${c.egOtros?`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con plata guardada, transferencia u otros medios: <b>${fmt(c.egOtros)}</b>. No se restan del cajón.</p>`:''}</section>`
+${c.egOtros?(()=>{const o=S.egresos.filter(e=>!egCaja(e)),a=Math.min(...o.map(e=>e.ts)),b=Math.max(...o.map(e=>e.ts));return`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con plata guardada, transferencia u otros medios ${fechaCorta(a)===fechaCorta(b)?'del '+fechaCorta(a):'del '+fechaCorta(a)+' al '+fechaCorta(b)}: <b>${fmt(c.egOtros)}</b> (${o.length} ${o.length===1?'pago':'pagos'}, el detalle está en Pagos / egresos). No se restan del cajón.</p>`})():''}</section>`
 :`<section class="card lock">🔒<div><b>Saldo de caja oculto</b><small>El total y el saldo final de caja solo los ve el titular del negocio.</small></div></section>`}
 ${vEgresos(c,dueno)}
 ${dueno&&MOR?vPeya():''}
@@ -1538,7 +1550,7 @@ function vEgresos(c,dueno){const def=MOR?'guardado':'caja';
 <form data-f="egreso"><div class="inline"><label>Concepto<input name="concepto" placeholder="Ej: pago verdulería" required></label><label style="max-width:130px">Monto<input name="monto" inputmode="decimal" required></label></div>
 <div class="inline"><label>¿De dónde salió la plata?<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k===def?'selected':''}>${n}</option>`).join('')}</select></label><button class="primary" style="align-self:end">Anotar pago</button></div>
 <small class="muted" style="display:block;margin-top:4px">Solo lo que sale del <b>efectivo de la caja de hoy</b> se resta del cajón.</small></form>
-${S.egresos.slice().reverse().map(e=>{const i=S.egresos.indexOf(e);return`<div class="row"><span>${esc(e.concepto)} <small>${hm(e.ts)} · ${esc(e.por)} · <span class="chip ${egCaja(e)?'warn':''}">${DEEG[egDe(e)]}</span></small></span><span style="white-space:nowrap">${fmt(e.monto)}${dueno?` <button class="link" data-a="egDe" data-id="${esc(e.id||'')}" data-i="${i}">cambiar</button> <button class="link" data-a="borrarEgreso" data-i="${i}" data-id="${esc(e.id||'')}">borrar</button>`:''}</span></div>`}).join('')}
+${S.egresos.slice().reverse().map(e=>{const i=S.egresos.indexOf(e);return`<div class="row"><span>${esc(e.concepto)} <small>${fechaCorta(e.ts)} ${hm(e.ts)} · ${esc(e.por)} · <span class="chip ${egCaja(e)?'warn':''}">${DEEG[egDe(e)]}</span></small></span><span style="white-space:nowrap">${fmt(e.monto)}${dueno?` <button class="link" data-a="egDe" data-id="${esc(e.id||'')}" data-i="${i}">cambiar</button> <button class="link" data-a="borrarEgreso" data-i="${i}" data-id="${esc(e.id||'')}">borrar</button>`:''}</span></div>`}).join('')}
 ${S.egresos.length?`<div class="row"><b>Del cajón</b><b>${fmt(c.egCajaT)}</b></div><div class="row"><span>Con otra plata</span><span>${fmt(c.egOtros)}</span></div>`:''}</section>`}
 function vPeya(){const py=peyaPend(),tot=py.reduce((a,x)=>a+x.monto,0),ahora=Date.now();
   return`<section class="card"><h2>🛵 PedidosYa · a cobrar</h2><small class="muted" style="display:block;margin-bottom:6px">PedidosYa paga a los 7 días. No entra en el cajón ni en el saldo de hoy.</small>
@@ -1636,6 +1648,7 @@ async function eFotoArchivo(file){if(!E||!file)return;if(!/^image\//.test(file.t
     toast('Foto lista: tocá "Guardar plato"')}
   catch(e){toast(e.message||'No se pudo subir la foto, probá de nuevo',1)}
   finally{if(E){E.subiendo=false;pinta()}}}
+document.addEventListener('wheel',e=>{const el=e.target.closest&&e.target.closest('.kpis.dias,.vend-cats');if(!el||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||el.scrollWidth<=el.clientWidth)return;const max=el.scrollWidth-el.clientWidth;if((e.deltaY<0&&el.scrollLeft<=0)||(e.deltaY>0&&el.scrollLeft>=max))return;e.preventDefault();el.scrollLeft+=e.deltaY},{passive:false});
 document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-efoto]')){const f=e.target.files&&e.target.files[0];e.target.value='';eFotoArchivo(f)}});
 function readE(){
   document.querySelectorAll('[data-e]').forEach(el=>E[el.dataset.e]=el.value);
