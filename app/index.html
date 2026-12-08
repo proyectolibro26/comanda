@@ -57,7 +57,7 @@ label.chk span{margin-left:auto;color:var(--muted)}
 .st-nuevo{background:var(--bluebg);color:var(--blue)}.st-preparando{background:var(--warnbg);color:var(--warn)}.st-listo,.st-entregado,.st-enviado{background:var(--okbg);color:var(--ok)}
 .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.grid2.caja-cols>div:last-child{order:-1}}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:top}
@@ -92,6 +92,7 @@ main{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
 .login form{display:grid;gap:10px;margin:18px 0 10px}
 .hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpis.dias{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px;overscroll-behavior-x:contain}.kpis.dias .kpi{flex:0 0 170px;scroll-snap-align:start}
 .kpi{background:var(--card);box-shadow:var(--sombra);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .kpi small{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .kpi b{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -447,7 +448,7 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .prog{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .4s ease-out}
 .mg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
 .mg .n b{display:block}.mg .n small{color:var(--muted)}.mg .m{font-variant-numeric:tabular-nums;text-align:right}.mg.ok .n b{text-decoration:line-through;color:var(--muted)}
-.mg .prog{height:6px;margin:4px 0 0;grid-column:1/-1}
+.prog.pago i{background:var(--ok)}.mg .prog{height:6px;margin:4px 0 0;grid-column:1/-1}
 .mkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.mkpis div{background:var(--soft);border-radius:12px;padding:10px 12px}.mkpis small{display:block;color:var(--muted);font-size:12px}.mkpis b{font-size:18px;font-variant-numeric:tabular-nums}
 /* catálogo público */
 .cat-pub{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -502,6 +503,10 @@ const K='comanda-demo-v2';
 const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
 /* MÖR vende por PedidosYa: esos cobros no entran a la caja, PedidosYa los liquida a los 7 días */
 if(MOR)MEDIO.pedidosya='🛵 PedidosYa (cobra a 7 días)';
+const DEEG={caja:'💵 Efectivo de la caja de hoy',guardado:'🏦 Efectivo guardado (días anteriores)',transferencia:'🔁 Transferencia',mp:'📱 Mercado Pago',tarjeta:'💳 Tarjeta'};
+const egDe=e=>DEEG[e.de]?e.de:(MOR?'guardado':'caja'),egCaja=e=>egDe(e)==='caja';
+const DIA7=7*864e5;
+function peyaPend(){return(S.peyaPend||[]).concat(S.cobros.filter(c=>!c.anulado&&!c.peyaOk&&(c.pagos.pedidosya||0)>0).map(c=>({id:c.id,ts:c.ts,monto:c.pagos.pedidosya,grupo:c.grupo}))).sort((a,b)=>a.ts-b.ts)}
 const mediosCero=()=>Object.fromEntries(Object.keys(MEDIO).map(k=>[k,0]));
 const MOR_PUB=MOR&&/^\/mor\/carta\/?$/.test(location.pathname);
 const LOGO=MOR?'<img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
@@ -1262,14 +1267,14 @@ function calc(){
   const porCanal={QR:0,Mozo:0,WhatsApp:0,Mostrador:0};v.forEach(p=>porCanal[p.origen==='whatsapp'?'WhatsApp':p.origen==='mostrador'?'Mostrador':p.por==='QR'?'QR':'Mozo']+=p.total);
   const brutas=v.reduce((a,p)=>a+p.total,0),descuentos=cobs.reduce((a,c)=>a+c.descuento,0),propinas=cobs.reduce((a,c)=>a+c.propina,0);
   const ventas=brutas-descuentos,pendiente=v.filter(p=>!p.cobrado).reduce((a,p)=>a+p.total,0);
-  const egresos=S.egresos.reduce((a,e)=>a+e.monto,0),saldo=S.apertura+porMedio.efectivo-egresos;
+  const egresos=S.egresos.reduce((a,e)=>a+e.monto,0),egCajaT=S.egresos.filter(egCaja).reduce((a,e)=>a+e.monto,0),saldo=S.apertura+porMedio.efectivo-egCajaT;
   const consumo={};v.forEach(p=>Object.entries(p.consumo).forEach(([i,c])=>consumo[i]=r3((consumo[i]||0)+c)));
   const costoVendido=Object.entries(consumo).reduce((a,[i,c])=>a+c*(insumo(i)?insumo(i).costo:0),0);
   const merma={};S.mermas.forEach(m=>{merma[m.ins]=merma[m.ins]||{cant:0,valor:0};merma[m.ins].cant=r3(merma[m.ins].cant+m.cant);merma[m.ins].valor+=m.valor});
   const costoMerma=S.mermas.reduce((a,m)=>a+m.valor,0),stockValor=S.insumos.reduce((a,i)=>a+i.stock*i.costo,0);
   const platos={};v.forEach(p=>p.items.forEach(i=>{platos[i.id]=platos[i.id]||{nombre:i.nombre,cant:0,ventas:0};platos[i.id].cant+=i.cant;platos[i.id].ventas+=i.precio*i.cant}));
   const porHora={};v.forEach(p=>{const h=new Date(p.ts).getHours();porHora[h]=(porHora[h]||0)+p.total});
-  return{v,cobs,porMedio,porCanal,brutas,descuentos,propinas,ventas,pendiente,egresos,saldo,consumo,costoVendido,merma,costoMerma,stockValor,platos,porHora,
+  return{v,cobs,porMedio,porCanal,brutas,descuentos,propinas,ventas,pendiente,egresos,egCajaT,egOtros:egresos-egCajaT,saldo,consumo,costoVendido,merma,costoMerma,stockValor,platos,porHora,
     bajos:S.insumos.filter(i=>i.min>0&&i.stock<=i.min),tickets:v.length,ganancia:ventas-costoVendido-costoMerma};
 }
 function ingenieria(c){
@@ -1409,6 +1414,7 @@ function metasDatos(){const M=S.metas;if(!M)return null;
 function vMetas(){const M=S.metas;
   if(!M)return`<div class="ptitle"><div><h1>Metas y gastos del mes</h1></div></div><div class="card"><p>Todavía no hay gastos cargados.</p><button class="primary" data-a="mgNuevoMes">Empezar el mes</button></div>`;
   const D=metasDatos(),L=M.gastos.filter(g=>g.grupo===MG_TAB),tot=L.reduce((a,g)=>a+g.monto,0),pag=L.reduce((a,g)=>a+Math.min(g.pagado||0,g.monto),0);
+  const pagT=M.gastos.reduce((a,g)=>a+Math.min(g.pagado||0,g.monto),0),totT=M.gastos.reduce((a,g)=>a+g.monto,0),pctP=totT?Math.min(100,pagT/totT*100):0;
   const totLocal=M.gastos.filter(g=>g.grupo==='local').reduce((a,g)=>a+g.monto,0),pct=totLocal?Math.min(100,D.ventas/totLocal*100):0,falta=Math.max(0,totLocal-D.ventas);
   const grupos=[['local','Gastos del local'],...(M.personas||[]).map(p=>[p,'Personales · '+p])];
   const venc=g=>g.vence?` · antes del ${new Date(g.vence+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'numeric'})}`:'';
@@ -1416,10 +1422,13 @@ function vMetas(){const M=S.metas;
 <section class="card metas-hero"><small class="muted">Meta del mes: cubrir los gastos del local</small><span class="big">${fmt(D.ventas)} <small class="muted" style="font-size:16px;font-weight:600">de ${fmt(totLocal)}</small></span>
 <div class="prog" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
 <small>${falta?`Faltan <b>${fmt(falta)}</b> en ventas para el punto de equilibrio.`:'¡Meta cumplida! Lo que se venda de acá en adelante es ganancia.'}</small>
+<div style="margin-top:14px"><div class="row" style="padding:0"><small class="muted">Gastos del mes pagados</small><b>${fmt(pagT)} <small class="muted" style="font-weight:600">de ${fmt(totT)}</small></b></div>
+<div class="prog pago" role="progressbar" aria-valuenow="${Math.round(pctP)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pctP}%"></i></div>
+<small>${totT-pagT>0?`Falta pagar <b>${fmt(totT-pagT)}</b>.`:'Todo pagado ✓'}</small></div>
 <div class="mkpis"><div><small>Venta por día necesaria</small><b>${fmt(totLocal/(M.diasTrabajo||26))}</b></div><div><small>Ritmo para lo que falta</small><b>${D.quedan&&falta?fmt(falta/D.quedan):'—'}</b><small>${D.quedan?D.quedan+' días de trabajo':''}</small></div><div><small>Gastos del local pagados</small><b>${fmt(M.gastos.filter(g=>g.grupo==='local').reduce((a,g)=>a+Math.min(g.pagado||0,g.monto),0))}</b></div></div></section>
 <div class="vend-cats" style="margin-top:6px">${grupos.map(([k,t])=>`<button class="${MG_TAB===k?'sel':''}" data-a="mgTab" data-k="${esc(k)}">${esc(t)}</button>`).join('')}<button data-a="mgPersona">+ Persona</button></div>
 <section class="card"><div class="row"><h2 style="margin:0">${esc((grupos.find(x=>x[0]===MG_TAB)||['', ''])[1])}</h2><span><b>${fmt(pag)}</b> <small class="muted">de ${fmt(tot)} pagado</small></span></div>
-${L.map(g=>{const ok=(g.pagado||0)>=g.monto,pp=g.monto?Math.min(100,(g.pagado||0)/g.monto*100):0;return`<div class="mg ${ok?'ok':''}"><span class="n"><b>${esc(g.nombre)}</b><small>${ok?'Pagado':g.pagado?'Pagado '+fmt(g.pagado)+' · falta '+fmt(g.monto-g.pagado):'Sin pagar'}${venc(g)}</small></span><span class="m">${fmt(g.monto)}</span>
+${L.map(g=>{const ok=(g.pagado||0)>=g.monto,pp=g.monto?Math.min(100,(g.pagado||0)/g.monto*100):0;return`<div class="mg ${ok?'ok':''}"><span class="n"><b>${esc(g.nombre)}</b><small>${ok?'Pagado':g.pagado?'Pagado '+fmt(g.pagado)+' · falta '+fmt(g.monto-g.pagado):'Sin pagar'}${venc(g)}${(g.pagos||[]).length?' · '+g.pagos.map(x=>DEEG[x.de].split(' ')[0]+' '+fmt(x.monto)).join(', '):''}</small></span><span class="m">${fmt(g.monto)}</span>
 <span class="btns" style="margin:0">${ok?`<button class="small ghost" data-a="mgDeshacer" data-id="${g.id}">Deshacer</button>`:`<button class="small" data-a="mgPagar" data-id="${g.id}">Pagar</button>`}<button class="small ghost" data-a="mgEditar" data-id="${g.id}" aria-label="Editar ${esc(g.nombre)}">✎</button></span>${g.pagado&&!ok?`<div class="prog"><i style="width:${pp}%"></i></div>`:''}</div>`}).join('')||'<p class="muted">No hay gastos en esta lista.</p>'}
 <form data-f="mgAgregar" class="inline" style="margin-top:12px"><label>Gasto<input name="nombre" required placeholder="ej: Gas"></label><label>Monto<input name="monto" inputmode="decimal" required></label><label>Vence (opcional)<input name="vence" type="date"></label><button class="primary">Agregar</button></form></section>`}
 let PUB=null;
@@ -1492,35 +1501,47 @@ function etiquetaDia(ts){const k=diaDe(ts),f=new Date(ts).toLocaleDateString('es
 function porDia(cobs){const m=new Map();cobs.forEach(x=>{const k=diaDe(x.ts);if(!m.has(k))m.set(k,{key:k,ts:x.ts,label:etiquetaDia(x.ts),cobs:[],n:0,total:0});
   const d=m.get(k);d.cobs.push(x);if(!x.anulado){d.n++;d.total+=x.total||0}});return[...m.values()]}
 function vendidoHoy(){return S.cobros.filter(c=>!c.anulado&&diaDe(c.ts)===diaDe(Date.now())).reduce((a,c)=>a+(c.total||0),0)}
-function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k).slice(0,3);
-  return`<div class="kpis"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
+function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k),py=MOR?peyaPend():[];
+  return`<div class="kpis dias"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${MOR?`<div class="kpi acc"><small>🛵 PedidosYa a cobrar</small><b>${fmt(py.reduce((a,x)=>a+x.monto,0))}</b><small>${(()=>{const v=py.filter(x=>x.ts+DIA7<=Date.now()).length,f=py.find(x=>x.ts+DIA7>Date.now());return !py.length?'nada pendiente':v?`${v} ya ${v>1?'deberían':'debería'} haber entrado`:'próximo: '+fechaCorta(f.ts+DIA7)})()}</small></div>`:''}${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
 function vCaja(){
   const g=grupos(),c=calc(),dueno=rol==='dueno';
   const cobs=S.cobros.slice().sort((a,b)=>b.ts-a.ts);
   const dias=porDia(cobs),ncol=dueno?5:4;
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
 ${dueno?kpisVentas(dias):''}
-<div class="grid2"><div>
+<div class="grid2 caja-cols"><div>
 <section class="card"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
 <small>${x.peds.map(p=>`#${p.num}: ${p.items.map(itemTxt).join(', ')}${p.envio?' + envío':''}`).join(' · ')}</small>
 ${qrEnEspera(x.key)?`<div class="qr-esp"><span class="qr-dot" aria-hidden="true"></span>Esperando pago con QR · ${fmt(qrEnEspera(x.key).monto)}</div>`:''}<div class="btns">${qrEnEspera(x.key)?`<button class="btn-mpqr small" data-a="qrVer" data-g="${x.key}">Ver QR</button>`:`<button class="primary small" data-a="cobrar" data-g="${x.key}">Cobrar</button>`}<button class="small" data-a="imprimirPrecuenta" data-g="${x.key}">🖨 Precuenta</button>${dueno?`<button class="small ghost bad" data-a="anularGrupo" data-g="${x.key}">Anular</button>`:''}</div></div>`).join(''):'<p class="muted">No hay cuentas abiertas.</p>'}</section>
 <section class="card"><h2>Cobrados</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
 ${dias.map(d=>`<tr class="dia"><td colspan="${ncol}"><b>${d.label}</b>${dueno?`<span>${d.n} ${d.n===1?'venta':'ventas'} · <b>${fmt(d.total)}</b></span>`:''}</td></tr>${d.cobs.map(x=>`<tr class="${x.anulado?'off':''}"><td>${hm(x.ts)}<small>${fechaCorta(x.ts)}</small></td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)} <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>${x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}</section>
 </div><div>
-${dueno?`<section class="card saldo"><h2>Saldo de caja <span class="chip">solo titular</span></h2>
+${dueno?`<section class="card saldo"><h2>💵 Efectivo en el cajón <span class="chip">solo titular</span></h2>
 <div class="row"><span>Apertura (cambio)</span><span>${fmt(S.apertura)} <button class="link" data-a="editApertura">editar</button></span></div>
 <div class="row"><span>+ Cobros en efectivo</span><span>${fmt(c.porMedio.efectivo)}</span></div>
-<div class="row"><span>− Egresos / pagos</span><span>${fmt(c.egresos)}</span></div>
+<div class="row"><span>− Pagos sacados del cajón</span><span>${fmt(c.egCajaT)}</span></div>
 <div class="row big"><b>Debería haber en el cajón</b><b>${fmt(c.saldo)}</b></div>
 ${S.arqueo?`<div class="row"><span>Contado por ${esc(S.arqueo.por)} (${hm(S.arqueo.ts)})</span><span>${fmt(S.arqueo.monto)}</span></div>
-<div class="row"><b>Diferencia</b><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${fmt(S.arqueo.monto-c.saldo)}</b></div>`:'<p class="muted" style="margin:8px 0 0">La cajera todavía no cargó el arqueo.</p>'}</section>`
+<div class="row"><b>Diferencia</b><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${S.arqueo.monto-c.saldo===0?'Justo ✓':(S.arqueo.monto-c.saldo>0?'Sobran ':'Faltan ')+fmt(Math.abs(S.arqueo.monto-c.saldo))}</b></div>`:''}
+${formArqueo()}
+${c.egOtros?`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con plata guardada, transferencia u otros medios: <b>${fmt(c.egOtros)}</b>. No se restan del cajón.</p>`:''}</section>`
 :`<section class="card lock">🔒<div><b>Saldo de caja oculto</b><small>El total y el saldo final de caja solo los ve el titular del negocio.</small></div></section>`}
-${vTurno(dueno)}
-<section class="card"><h2>Egresos de caja</h2>
-<form data-f="egreso" class="inline"><label>Concepto<input name="concepto" placeholder="Ej: pago verdulería" required></label><label style="max-width:120px">Monto<input name="monto" inputmode="decimal" required></label><button>Registrar</button></form>
-${S.egresos.map((e,i)=>`<div class="row"><span>${esc(e.concepto)} <small style="display:inline">${hm(e.ts)} · ${esc(e.por)}</small></span><span>${fmt(e.monto)}${dueno?` <button class="link" data-a="borrarEgreso" data-i="${i}" data-id="${esc(e.id||'')}">borrar</button>`:''}</span></div>`).join('')}</section>
+${vEgresos(c,dueno)}
+${dueno&&MOR?vPeya():''}
+${vTurno(dueno)}</section>
 </div></div>`;
 }
+function formArqueo(){return`<form data-f="arqueo" class="inline" style="margin-top:10px"><label>Contar la caja: efectivo que hay en el cajón<input name="monto" inputmode="decimal" required autocomplete="off" placeholder="Ej: 150000"></label><button class="primary" style="align-self:end">${S.arqueo?'Volver a contar':'Guardar arqueo'}</button></form>`}
+function vEgresos(c,dueno){const def=MOR?'guardado':'caja';
+  return`<section class="card"><h2>Pagos / egresos</h2>
+<form data-f="egreso"><div class="inline"><label>Concepto<input name="concepto" placeholder="Ej: pago verdulería" required></label><label style="max-width:130px">Monto<input name="monto" inputmode="decimal" required></label></div>
+<div class="inline"><label>¿De dónde salió la plata?<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k===def?'selected':''}>${n}</option>`).join('')}</select></label><button class="primary" style="align-self:end">Anotar pago</button></div>
+<small class="muted" style="display:block;margin-top:4px">Solo lo que sale del <b>efectivo de la caja de hoy</b> se resta del cajón.</small></form>
+${S.egresos.slice().reverse().map(e=>{const i=S.egresos.indexOf(e);return`<div class="row"><span>${esc(e.concepto)} <small>${hm(e.ts)} · ${esc(e.por)} · <span class="chip ${egCaja(e)?'warn':''}">${DEEG[egDe(e)]}</span></small></span><span style="white-space:nowrap">${fmt(e.monto)}${dueno?` <button class="link" data-a="egDe" data-id="${esc(e.id||'')}" data-i="${i}">cambiar</button> <button class="link" data-a="borrarEgreso" data-i="${i}" data-id="${esc(e.id||'')}">borrar</button>`:''}</span></div>`}).join('')}
+${S.egresos.length?`<div class="row"><b>Del cajón</b><b>${fmt(c.egCajaT)}</b></div><div class="row"><span>Con otra plata</span><span>${fmt(c.egOtros)}</span></div>`:''}</section>`}
+function vPeya(){const py=peyaPend(),tot=py.reduce((a,x)=>a+x.monto,0),ahora=Date.now();
+  return`<section class="card"><h2>🛵 PedidosYa · a cobrar</h2><small class="muted" style="display:block;margin-bottom:6px">PedidosYa paga a los 7 días. No entra en el cajón ni en el saldo de hoy.</small>
+${py.length?py.map(x=>{const f=x.ts+DIA7,venc=f<=ahora;return`<div class="row"><span>${esc(x.grupo||'Venta')} <small>vendido ${fechaCorta(x.ts)} · ${venc?'<b class="badt">ya tendría que haber entrado</b>':'entra el '+fechaCorta(f)}</small></span><span style="white-space:nowrap">${fmt(x.monto)} <button class="link" data-a="peyaOk" data-id="${esc(x.id)}">✓ entró</button></span></div>`}).join('')+`<div class="row big"><b>Total a cobrar</b><b>${fmt(tot)}</b></div>`:'<p class="muted">No hay ventas de PedidosYa pendientes de cobro.</p>'}</section>`}
 function cobroModal(key){
   const peds=pedidosDeGrupo(key);if(!peds.length)return;
   const g=grupos().find(x=>x.key===key);
@@ -1757,7 +1778,7 @@ function vImpresora(){const m=ls('taca-autoprint')||'off';return`<section class=
 
 
 /* turnos de caja */
-function calcTurno(t){const cobs=S.cobros.filter(c=>!c.anulado&&c.turno===t.id),ef=cobs.reduce((a,c)=>a+(c.pagos.efectivo||0),0),eg=S.egresos.filter(e=>e.turno===t.id).reduce((a,e)=>a+e.monto,0);
+function calcTurno(t){const cobs=S.cobros.filter(c=>!c.anulado&&c.turno===t.id),ef=cobs.reduce((a,c)=>a+(c.pagos.efectivo||0),0),eg=S.egresos.filter(e=>e.turno===t.id&&egCaja(e)).reduce((a,e)=>a+e.monto,0);
   return{n:cobs.length,ef,eg,ventas:cobs.reduce((a,c)=>a+c.total+c.propina,0),esperado:t.apertura+ef-eg}}
 function sugApertura(){const u=S.turnos[S.turnos.length-1];return u?u.contado:S.apertura}
 function vTurno(dueno){
@@ -1804,6 +1825,7 @@ Ventas: ${fmt(c.ventas)} (${c.tickets} pedidos)${c.descuentos?` · descuentos ${
 · Salón QR ${fmt(c.porCanal.QR)} · Salón mozo ${fmt(c.porCanal.Mozo)} · Mostrador ${fmt(c.porCanal.Mostrador)} · Delivery WhatsApp ${fmt(c.porCanal.WhatsApp)}
 Propinas: ${fmt(c.propinas)}
 Pendiente de cobro: ${fmt(c.pendiente)}
+Pagos/egresos: ${fmt(c.egresos)} (del cajón ${fmt(c.egCajaT)})
 Saldo de caja (efectivo): ${fmt(c.saldo)}${S.arqueo?` · Contado: ${fmt(S.arqueo.monto)} · Diferencia: ${fmt(S.arqueo.monto-c.saldo)}`:''}
 ${S.turnos.map(t=>`Turno ${t.cajera} (${hm(t.inicio)}-${hm(t.fin)}): ${t.diferencia===0?'justo':(t.diferencia>0?'sobran ':'faltan ')+fmt(Math.abs(t.diferencia))}`).join('\n')}
 Mercadería vendida (costo): ${fmt(c.costoVendido)}
@@ -1926,8 +1948,8 @@ function vCierre(){
 <div class="grid3">
 <section class="card"><h2>Ventas por medio de pago</h2>${Object.entries(MEDIO).map(([k,n])=>`<div class="row"><span>${n}</span><b>${fmt(c.porMedio[k])}</b></div>`).join('')}<div class="row"><span>Sin cobrar</span><b>${fmt(c.pendiente)}</b></div>${c.descuentos?`<div class="row"><span>Descuentos dados</span><b>−${fmt(c.descuentos)}</b></div>`:''}</section>
 <section class="card"><h2>Ventas por canal</h2><div class="row"><span>Salón · QR del cliente</span><b>${fmt(c.porCanal.QR)}</b></div><div class="row"><span>Salón · mozo</span><b>${fmt(c.porCanal.Mozo)}</b></div><div class="row"><span>Mostrador / para llevar</span><b>${fmt(c.porCanal.Mostrador)}</b></div><div class="row"><span>Delivery WhatsApp</span><b>${fmt(c.porCanal.WhatsApp)}</b></div><div class="row"><span>Pedidos</span><b>${c.tickets}</b></div><div class="row"><span>Ticket promedio</span><b>${fmt(c.tickets?c.ventas/c.tickets:0)}</b></div></section>
-<section class="card"><h2>Caja</h2><div class="row"><span>Apertura</span><b>${fmt(S.apertura)}</b></div><div class="row"><span>+ Efectivo cobrado</span><b>${fmt(c.porMedio.efectivo)}</b></div><div class="row"><span>− Egresos</span><b>${fmt(c.egresos)}</b></div><div class="row"><span>Saldo esperado</span><b>${fmt(c.saldo)}</b></div>
-${S.arqueo?`<div class="row"><span>Contado (arqueo)</span><b>${fmt(S.arqueo.monto)}</b></div><div class="row"><span>Diferencia</span><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${fmt(S.arqueo.monto-c.saldo)}</b></div>`:'<p class="muted">Todavía no se contó la caja.</p>'}${S.turnos.map(t=>`<div class="row"><span>Turno ${esc(t.cajera)} <small style="display:inline">${hm(t.inicio)}–${hm(t.fin)}</small></span><b class="${t.diferencia<0?'badt':'ok'}">${t.diferencia===0?'justo':(t.diferencia>0?'+':'−')+fmt(Math.abs(t.diferencia))}</b></div>`).join('')}</section>
+<section class="card"><h2>Caja</h2><div class="row"><span>Apertura</span><b>${fmt(S.apertura)}</b></div><div class="row"><span>+ Efectivo cobrado</span><b>${fmt(c.porMedio.efectivo)}</b></div><div class="row"><span>− Pagos sacados del cajón</span><b>${fmt(c.egCajaT)}</b></div><div class="row"><span>Saldo esperado</span><b>${fmt(c.saldo)}</b></div>
+${S.arqueo?`<div class="row"><span>Contado (arqueo)</span><b>${fmt(S.arqueo.monto)}</b></div><div class="row"><span>Diferencia</span><b class="${S.arqueo.monto-c.saldo<0?'badt':'ok'}">${fmt(S.arqueo.monto-c.saldo)}</b></div>`:'<p class="muted">Todavía no se contó la caja.</p>'}${formArqueo()}${S.turnos.map(t=>`<div class="row"><span>Turno ${esc(t.cajera)} <small style="display:inline">${hm(t.inicio)}–${hm(t.fin)}</small></span><b class="${t.diferencia<0?'badt':'ok'}">${t.diferencia===0?'justo':(t.diferencia>0?'+':'−')+fmt(Math.abs(t.diferencia))}</b></div>`).join('')}</section>
 </div>
 <div class="grid2">
 <section class="card"><h2>Ventas por hora</h2>${hs.length?`<div class="bars">${Array.from({length:hmax-hmin+1},(_,i)=>hmin+i).map(h=>`<div class="bar">${c.porHora[h]?`<b>${Math.round(c.porHora[h]/1000)}k</b>`:''}<i style="height:${(c.porHora[h]||0)/mx*100}%"></i>${h}h</div>`).join('')}</div>`:'<p class="muted">Sin ventas todavía.</p>'}</section>
@@ -2093,8 +2115,8 @@ const A={
   mgTab(b){MG_TAB=b.dataset.k;render()},
   mgPersona(){const n=(prompt('Nombre de la persona')||'').trim().slice(0,30);if(!n)return;S.metas.personas=S.metas.personas||[];if(!S.metas.personas.includes(n))S.metas.personas.push(n);MG_TAB=n;save();render()},
   mgPagar(b){const g=S.metas.gastos.find(x=>x.id===b.dataset.id);if(!g)return;const f=g.monto-(g.pagado||0);
-    modal(`<h2>Pagar ${esc(g.nombre)}</h2><form data-f="mgPagoOk"><input type="hidden" name="id" value="${g.id}"><label>Monto pagado<input name="monto" inputmode="decimal" value="${f}" required></label>${g.grupo==='local'?`<label class="chk"><input type="checkbox" name="caja" ${S.turno?'checked':''}> Sacarlo de la caja de hoy (queda como gasto)</label>`:''}<div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
-  mgDeshacer(b){const g=S.metas.gastos.find(x=>x.id===b.dataset.id);if(g){g.pagado=0;save();render()}},
+    modal(`<h2>Pagar ${esc(g.nombre)}</h2><form data-f="mgPagoOk"><input type="hidden" name="id" value="${g.id}"><label>Monto pagado<input name="monto" inputmode="decimal" value="${f}" required></label><label>¿De dónde salió la plata?<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k==='guardado'?'selected':''}>${n}</option>`).join('')}</select></label><small class="muted" style="display:block;margin-top:4px">Solo si sale del <b>efectivo de la caja de hoy</b> se resta del cajón. Con cualquier otra opción no toca la caja del día.</small><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
+  mgDeshacer(b){const g=S.metas.gastos.find(x=>x.id===b.dataset.id);if(g){const ids=(g.pagos||[]).map(x=>x.eg).filter(Boolean);if(ids.length)S.egresos=S.egresos.filter(e=>!ids.includes(e.id));audit('Pago deshecho',g.nombre,g.pagado||0);g.pagado=0;g.pagos=[];save();render()}},
   mgEditar(b){const g=S.metas.gastos.find(x=>x.id===b.dataset.id);if(!g)return;
     modal(`<h2>Editar gasto</h2><form data-f="mgEditOk"><input type="hidden" name="id" value="${g.id}"><label>Gasto<input name="nombre" value="${esc(g.nombre)}" required></label><label>Monto<input name="monto" inputmode="decimal" value="${g.monto}" required></label><label>Vence<input name="vence" type="date" value="${esc(g.vence||'')}"></label><div class="btns"><button type="button" class="ghost bad" data-a="mgBorrar" data-id="${g.id}">Borrar</button><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
   mgBorrar(b){S.metas.gastos=S.metas.gastos.filter(x=>x.id!==b.dataset.id);closeModal();save();render()},
@@ -2211,6 +2233,8 @@ const A={
   anularCobro(b){const fc=(S.cobros.find(x=>x.id===b.dataset.id)||{}).factura;modal(`<h2>¿Anular este cobro?</h2><p class="muted">Se quita la venta y la mercadería vuelve al stock.</p>${fc&&!fc.nc?`<p class="badt">Este cobro tiene ${esc(fc.nombre)} ${nroCbte(fc)}. Anulala también con una nota de crédito (tocá la factura en la lista de cobros).</p>`:''}<label>Motivo<input id="motivo" placeholder="Obligatorio"></label><div class="btns"><button class="ghost" data-a="close">No</button><button class="primary" data-a="anularCobroOk" data-id="${b.dataset.id}">Sí, anular</button></div>`)},
   anularCobroOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);const c=S.cobros.find(c=>c.id===b.dataset.id);if(!c)return;
     c.anulado=true;c.pedidos.forEach(id=>{const p=S.pedidos.find(p=>p.id===id);if(p)anular(p)});if(c.cliente&&c.puntos){moverPuntos(c.cliente,(c.puntos.usados||0)-(c.puntos.ganados||0),'Anulación de '+c.grupo,c.id)}audit('Anulación',`Cobro ${c.grupo} · ${m}`,c.total);save();closeModal();render()},
+  egDe(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿De dónde salió la plata?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)}</p><form data-f="egDeOk"><input type="hidden" name="id" value="${esc(e.id||'')}"><input type="hidden" name="i" value="${b.dataset.i}"><label>Pagado con<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k===egDe(e)?'selected':''}>${n}</option>`).join('')}</select></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
+  peyaOk(b){const id=b.dataset.id;const p=(S.peyaPend||[]).find(x=>x.id===id),c=S.cobros.find(x=>x.id===id),m=p?p.monto:c?c.pagos.pedidosya:0;if(p)S.peyaPend=S.peyaPend.filter(x=>x.id!==id);else if(c)c.peyaOk=true;else return;audit('PedidosYa cobrado',p?p.grupo:c.grupo,m);save();render();toast('Marcado como cobrado ✓')},
   editApertura(){modal(`<h2>Apertura de caja</h2><form data-f="apertura"><label>Efectivo inicial (cambio)<input name="monto" inputmode="decimal" value="${S.apertura}" required></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
   ingreso(b){const i=insumo(b.dataset.id);modal(`<h2>Compra de mercadería</h2><p class="muted">${esc(i.nombre)} · stock actual ${num(i.stock)} ${i.u}</p><form data-f="ingreso"><input type="hidden" name="id" value="${i.id}">
 <div class="inline"><label>Cantidad que entra (${i.u})<input name="cant" inputmode="decimal" required></label><label>Costo por ${i.u}<input name="costo" inputmode="decimal" value="${i.costo}"></label></div>
@@ -2326,6 +2350,7 @@ ${(d.egresos||[]).length?`<h3 style="margin:14px 0 6px">Gastos</h3>${d.egresos.m
       else{const h=JSON.parse(localStorage.getItem('taca-historial')||'[]');hid='l'+Date.now();h.push({id:hid,dia:S.dia,data:arch});localStorage.setItem('taca-historial',JSON.stringify(h.slice(-120)))}}
     catch(e){if(b){b.disabled=false;b.textContent='Cerrar el día'}return toast('No se pudo guardar el historial del día. Revisá internet y probá de nuevo: no se borró nada.',1)}
     S.cierres.push({id:uid(),ts:Date.now(),dia:S.dia,ventas:c.ventas,saldo:c.saldo,merma:c.costoMerma,resumen:resumenTxt(c),hid});
+    if(MOR)S.peyaPend=peyaPend();
     S.pedidos=S.pedidos.filter(p=>!p.anulado&&!p.cobrado);S.cobros=[];S.mermas=[];S.egresos=[];S.audit=[];S.turnos=[];S.arqueo=null;S.apertura=20000;S.dia=hoy();save();closeModal();render();toast('Día cerrado ✓')},
   waQuick(b){waSend(b.dataset.q)},
   waReset(){S.wa={msgs:[],step:'inicio',draft:{},ultimo:null,tel:S.wa.tel};save();render()},
@@ -2468,8 +2493,9 @@ const F={
     if(EQ){SY.base=null;await conectar()}render()},
   wa(d,f){const t=d.t;f.reset();waSend(t)},
   mgAgregar(d){const m=pnum(d.monto);if(!(m>0))return toast('Monto inválido',1);S.metas.gastos.push({id:uid(),grupo:MG_TAB,nombre:String(d.nombre).slice(0,60),monto:m,pagado:0,vence:d.vence||''});save();render()},
-  mgPagoOk(d){const g=S.metas.gastos.find(x=>x.id===d.id);const m=pnum(d.monto);if(!g||!(m>0))return toast('Monto inválido',1);g.pagado=(g.pagado||0)+m;
-    if(d.caja)S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:'Pago '+g.nombre,monto:m,ts:Date.now(),por:yo()});audit('Gasto del mes',g.nombre,m);closeModal();save();render();toast('Pago anotado ✓')},
+  mgPagoOk(d){const g=S.metas.gastos.find(x=>x.id===d.id);const m=pnum(d.monto);if(!g||!(m>0))return toast('Monto inválido',1);g.pagado=(g.pagado||0)+m;const de=DEEG[d.de]?d.de:'guardado',pg={monto:m,de,ts:Date.now(),por:yo()};
+    if(de==='caja'){pg.eg=uid();S.egresos.push({id:pg.eg,turno:S.turno?S.turno.id:null,concepto:'Pago '+g.nombre,monto:m,de:'caja',ts:Date.now(),por:yo()})}
+    (g.pagos=g.pagos||[]).push(pg);audit('Gasto del mes',g.nombre+' · '+DEEG[de].replace(/^[^\p{L}\d]+\s/u,''),m);closeModal();save();render();toast('Pago anotado ✓')},
   mgEditOk(d){const g=S.metas.gastos.find(x=>x.id===d.id);const m=pnum(d.monto);if(!g||!(m>0))return toast('Monto inválido',1);g.nombre=String(d.nombre).slice(0,60);g.monto=m;g.vence=d.vence||'';closeModal();save();render()},
   vprecioOk(d){const l=C.cart[+d.i];if(!l)return closeModal();const v=Math.round(pnum(d.pm));if(!(v>=0))return toast('Poné un precio válido',1);
     const x=lineInfo({...l,pm:undefined});if(v===x.lista){delete l.pm;delete l.pmMotivo}else{l.pm=v;l.pmMotivo=String(d.motivo||'').trim().slice(0,80)}
@@ -2479,16 +2505,17 @@ const F={
     closeModal();if(!n)return;audit('Producción',det.join(', '));save();render();toast(`Sumaste ${n} unidades al stock ✓`)},
   abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de turno',yo(),m);save();render();toast('Turno abierto ✓')},
   cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Turno cerrado · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:'Turno cerrado ✓')},
-  arqueo(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);S.arqueo={monto:m,ts:Date.now(),por:yo()};audit('Arqueo','Efectivo contado',m);save();render();toast('Arqueo guardado ✓')},
+  arqueo(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);S.arqueo={monto:m,ts:Date.now(),por:yo()};const df=Math.round(m-calc().saldo);audit('Arqueo','Efectivo contado',m);save();render();toast(rol==='dueno'?(df===0?'Arqueo guardado · la caja da justo ✓':`Arqueo guardado · ${df>0?'sobran':'faltan'} ${fmt(Math.abs(df))}`):'Arqueo guardado ✓')},
   borrarEgreso(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿Borrar este gasto?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)} · ${hm(e.ts)} · ${esc(e.por)}</p><p class="muted">Se saca de la caja. Queda anotado en Control de movimientos.</p><label>Motivo<input id="motivo" placeholder="Ej: cargado dos veces"></label><div class="btns"><button class="ghost" data-a="close">No</button><button class="primary" data-a="borrarEgresoOk" data-i="${b.dataset.i}" data-id="${esc(e.id||'')}">Sí, borrar</button></div>`)},
   borrarEgresoOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);let i=b.dataset.id?S.egresos.findIndex(x=>x.id===b.dataset.id):-1;if(i<0)i=+b.dataset.i;const e=S.egresos[i];if(!e)return;S.egresos.splice(i,1);audit('Gasto borrado',`${e.concepto} · ${m.trim()}`,e.monto);closeModal();save();render();toast('Gasto borrado ✓')},
-  egreso(d){const m=pnum(d.monto);if(!(m>0))return toast('Monto inválido',1);S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:d.concepto,monto:m,ts:Date.now(),por:yo()});audit('Egreso',d.concepto,m);save();render();toast('Egreso registrado')},
+  egreso(d){const m=pnum(d.monto);if(!(m>0))return toast('Monto inválido',1);const de=DEEG[d.de]?d.de:(MOR?'guardado':'caja');S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:d.concepto,monto:m,de,ts:Date.now(),por:yo()});audit('Egreso',d.concepto+' · '+DEEG[de].replace(/^[^\p{L}\d]+\s/u,''),m);save();render();toast('Egreso registrado')},
   merma(d){const e=registrarMerma(d.ins,pdec(d.cant),d.motivo);if(e)return toast(e,1);render();toast('Merma registrada')},
+  egDeOk(d){const e=S.egresos.find(x=>x.id&&x.id===d.id)||S.egresos[+d.i];if(!e||!DEEG[d.de])return;const a=egDe(e);e.de=d.de;if(a!==d.de)audit('Egreso cambiado',`${e.concepto}: ${DEEG[a]} → ${DEEG[d.de]}`,e.monto);closeModal();save();render()},
   apertura(d){const m=pnum(d.monto);S.apertura=m;audit('Apertura de caja','Cambio inicial',m);save();closeModal();render()},
   ingreso(d){const i=insumo(d.id),q=pdec(d.cant);if(!(q>0))return toast('Cantidad inválida',1);const costo=pnum(d.costo)>0?pnum(d.costo):i.costo;
     i.stock=r3(i.stock+q);i.costo=costo;i.min=pdec(d.min);i.prov=d.prov;
     audit('Compra',`${num(q)} ${i.u} ${i.nombre} · ${(prov(d.prov)||{}).nombre||''}`,q*costo);
-    if(d.caja)S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:`Compra ${i.nombre} (${(prov(d.prov)||{}).nombre||''})`,monto:Math.round(q*costo),ts:Date.now(),por:yo()});
+    if(d.caja)S.egresos.push({id:uid(),turno:S.turno?S.turno.id:null,concepto:`Compra ${i.nombre} (${(prov(d.prov)||{}).nombre||''})`,monto:Math.round(q*costo),de:'caja',ts:Date.now(),por:yo()});
     save();closeModal();render();toast('Stock actualizado')},
   insumo(d){if(!d.nombre.trim())return;let id=norm(d.nombre).replace(/[^a-z0-9]+/g,'-');if(insumo(id))id+='-'+uid().slice(0,3);
     S.insumos.push({id,nombre:d.nombre.trim(),u:d.u,stock:pdec(d.stock),costo:pnum(d.costo),min:pdec(d.min),prov:d.prov});save();closeModal();render();toast('Insumo creado')}
