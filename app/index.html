@@ -1376,6 +1376,7 @@ function surtidoModal(p){pendingSurt=p.id;const d=surtDefault(p),T=surtTotal(p);
   modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí cuántos de cada gusto (${T} en total)</p>
 <div style="display:grid;gap:8px">${Object.keys(p.receta).map(k=>{const i=insumo(k);return`<div class="row" style="gap:8px"><span style="flex:1">${esc(i?i.nombre:k)}<br><small class="muted">Hay ${i?r3(i.stock):0}</small></span><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="-1" aria-label="Uno menos">−</button><input data-surt="${k}" type="number" min="0" step="1" inputmode="numeric" value="${d[k]}" style="width:64px;text-align:center"><button type="button" class="ghost" data-a="surtPaso" data-k="${k}" data-d="1" aria-label="Uno más">+</button></div>`}).join('')}</div>
 <div class="row" style="margin-top:10px"><span class="muted">Total</span><span id="surtsum" class="chip ok">${T} de ${T}</span></div>
+${(p.bebidas||[]).length?`<h3 style="margin:16px 0 8px">Bebida</h3><div style="display:grid;gap:6px">${p.bebidas.map((k,n)=>{const i=insumo(k);const sin=!i||i.stock<1;return`<label class="row" style="gap:8px;justify-content:flex-start"><input type="radio" name="surtbeb" style="width:20px;height:20px;flex:none;margin:0" value="${k}" ${!sin&&!p.bebidas.slice(0,n).some(j=>insumo(j)&&insumo(j).stock>=1)?'checked':''}> <span style="flex:1;text-align:left">${esc(i?i.nombre:k)}</span><small class="muted" style="white-space:nowrap">${sin?'Sin stock':'Hay '+r3(i.stock)}</small></label>`}).join('')}</div>`:''}
 <div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="surtidoOk">Agregar</button></div>`)}
 /* promoción: varios productos juntos a un precio puesto a mano (ej. budín + pan dulce a $18.000) */
 function promoLista(){return[...document.querySelectorAll('[data-promo]')].reduce((a,x)=>{const c=Math.max(0,Math.floor(+x.value||0)),p=plato(x.dataset.promo);return a+(p?p.precio*c:0)},0)}
@@ -2185,6 +2186,7 @@ const A={
   surtidoOk(){const p=plato(pendingSurt);if(!p)return closeModal();const rec={};let s=0;
     document.querySelectorAll('[data-surt]').forEach(x=>{const c=Math.max(0,Math.floor(+x.value||0));if(c){rec[x.dataset.surt]=c;s+=c}});
     const T=surtTotal(p);if(s!==T)return toast(`Tienen que ser ${T} en total (pusiste ${s})`,1);
+    if((p.bebidas||[]).length){const b=document.querySelector('[name=surtbeb]:checked');if(!b)return toast('Elegí la bebida',1);rec[b.value]=(rec[b.value]||0)+1}
     closeModal();C.cart.push({id:p.id,cant:1,mods:[],rec});render()},
   modsOk(){const mods=[...document.querySelectorAll('[data-modsel]:checked')].map(x=>x.value);const id=pendingMods;closeModal();addLine(id,mods)},
   menos(b){const id=b.dataset.id;for(let i=C.cart.length-1;i>=0;i--)if(C.cart[i].id===id){if(--C.cart[i].cant<=0)C.cart.splice(i,1);break}render()},
