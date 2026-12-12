@@ -478,7 +478,12 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .cl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.cl-2{grid-template-columns:1fr}}
 .cl-listo{text-align:center;max-width:520px;margin:20px auto}.cl-listo .cl-lns{text-align:left;margin:14px 0}.cl-ok-ic{width:64px;height:64px;border-radius:50%;background:var(--grad);color:var(--sobre);display:grid;place-items:center;font-size:34px;margin:6px auto 8px}
 .cl-precio{margin:6px 0 0;font-size:16px}.cl-precio small{display:inline}
-.cl-tortas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.cl-torta{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--card);border:2px solid var(--line);gap:2px}.cl-torta img,.cl-torta .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--marca);font-size:26px;font-weight:800}.cl-torta b,.cl-torta small{padding:0 10px}.cl-torta b{padding-top:6px}.cl-torta small{padding-bottom:10px;font-size:12px}.cl-torta.sel{border-color:var(--marca);box-shadow:0 0 0 3px var(--soft)}
+.cl-ph{aspect-ratio:4/3;width:100%;display:grid;place-items:center;background:var(--soft);color:var(--marca);font-family:'Archivo Black',sans-serif;font-size:28px;letter-spacing:.06em;position:static}
+.cl-gt{margin:20px 0 10px;font-size:17px}.cl-tp{display:block;padding:0 10px 10px;font-weight:800;color:var(--acc);font-size:14px}.cl-aviso{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0 0;font-size:14px}
+.cl-tams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.cl-tams button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:44px}.cl-tams button small{color:var(--muted);font-size:12px}.cl-tams button span{font-weight:800;color:var(--acc)}.cl-tams button.sel{border-color:var(--marca);box-shadow:0 0 0 3px var(--soft);background:var(--card);color:var(--ink)}
+.cl-decos{display:grid;gap:6px}.cl-deco{display:grid!important;grid-template-columns:auto 1fr auto;gap:10px!important;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-weight:400!important}.cl-deco input{width:22px;height:22px;margin:0}.cl-deco span{display:flex;flex-direction:column}.cl-deco small{font-size:12px}.cl-deco em{font-style:normal;font-weight:700;color:var(--acc);font-size:14px;white-space:nowrap}.cl-deco:has(input:checked){border-color:var(--marca);background:var(--soft)}
+.cl-precio-box{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.cl-form h3{margin:8px 0 -2px;font-size:16px}
+.cl-tortas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.cl-torta{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--card);border:2px solid var(--line);gap:2px}.cl-torta img,.cl-torta .cl-ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--marca);font-size:26px;font-weight:800}.cl-torta b,.cl-torta small{padding:0 10px}.cl-torta b{padding-top:6px}.cl-torta small{padding-bottom:10px;font-size:12px}.cl-torta.sel{border-color:var(--marca);box-shadow:0 0 0 3px var(--soft);background:var(--card);color:var(--ink)}.cl-torta.sel small{color:var(--muted)}.cl-torta div.cl-ph{aspect-ratio:16/7;font-size:34px}
 .cl-gustos{display:grid;gap:6px}.cl-gustos .row{gap:8px}.cl-gustos .cl-step{margin:0}.cl-radio{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600}.cl-radio input{width:22px;height:22px;flex:none;margin:0}
 .cl-saldo{text-align:center}.cl-saldo>b{display:block;font-size:44px;line-height:1.1;margin:4px 0;color:var(--acc)}.cl-saldo>b span{font-size:18px}.cl-movs{text-align:left;margin-top:12px;font-size:14px}.cl-como{margin:0;padding-left:20px;display:grid;gap:8px}
 .cl-datos{display:grid;gap:4px;padding:8px}.cl-datos a{display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:12px;color:var(--ink);text-decoration:none}.cl-datos a:hover{background:var(--soft)}.cl-datos svg{width:26px;height:26px;color:var(--acc)}.cl-datos span{display:flex;flex-direction:column}
@@ -1511,13 +1516,16 @@ function vAppCli(){
   return`<div class="cl">${CLI.ver||CLI.env?'':cliHero()}${c}<p class="muted cl-pie">MÖR · Pastelería y Miga · ${esc(MORC.dir)}</p></div>${cliNav()}`}
 function cliPedir(){const P=CLI.d.platos,cats=[...new Set(P.map(p=>p.cat))];if(CLI.cat&&!cats.includes(CLI.cat))CLI.cat='';
   const q=norm(CLI.busca||''),ver=P.filter(p=>(!CLI.cat||p.cat===CLI.cat)&&(!q||norm(p.nombre+' '+p.desc+' '+p.cat).includes(q)));
-  const lista=CLI.cat||q?[[CLI.cat||'Resultados',ver]]:cats.map(c=>[c,ver.filter(p=>p.cat===c)]);
+  const lista=cliArmar(ver,cats,q);
   return`<div class="cl-intro"><h1>Pedí y pasá a retirar</h1><p class="muted">Elegí lo que querés, decinos a qué hora pasás y te lo dejamos listo. Pagás al retirar${CLI.d.puntos.activo?' y sumás puntos':''}.</p></div>
 <div class="cl-filtros"><input class="cl-busca" type="search" placeholder="Buscar: brownie, miga, lemon…" value="${esc(CLI.busca)}" data-clbusca aria-label="Buscar producto"><div class="vend-cats"><button class="${CLI.cat?'':'sel'}" data-a="clCat" data-c="">Todo</button>${cats.map(c=>`<button class="${CLI.cat===c?'sel':''}" data-a="clCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
 <div id="cl-lista">${cliListaHTML(lista)}</div>`}
+/* lo que no tiene stock va al final de todo, así arriba queda solo lo que se puede pedir */
+function cliArmar(ver,cats,q){const hay=ver.filter(p=>p.quedan>0),no=ver.filter(p=>p.quedan<=0);
+  const L=CLI.cat||q?[[CLI.cat||'Resultados',hay]]:cats.map(c=>[c,hay.filter(p=>p.cat===c)]);if(no.length)L.push(['Sin stock por hoy',no]);return L}
 function cliListaHTML(lista){return lista.filter(([,ps])=>ps.length).map(([c,ps])=>`<h2 class="cat">${esc(c)}</h2><div class="cat-grid">${ps.map(cliItem).join('')}</div>`).join('')||'<p class="muted">No encontramos ese producto. Probá con otra palabra o preguntanos por WhatsApp.</p>'}
 function cliItem(p){const n=cliEn(p.id),ag=p.quedan<=0,poco=!ag&&p.quedan<=3;
-  return`<div class="cat-it cl-it${ag?' ag':''}">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`:`<div class="ph">MÖR</div>`}<div><b>${esc(p.nombre)}</b>${p.desc?`<small class="muted">${esc(p.desc)}</small>`:''}
+  return`<div class="cat-it cl-it${ag?' ag':''}">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="400" height="300">`:`<div class="cl-ph">MÖR</div>`}<div><b>${esc(p.nombre)}</b>${p.desc&&!/^porci[oó]n\.?$/i.test(p.desc.trim())?`<small class="muted">${esc(p.desc)}</small>`:''}
 <div class="cl-pr"><span class="price">${fmt(p.precio)}</span>${ag?'<span class="chip">Agotado hoy</span>':poco?`<span class="chip warn">Quedan ${p.quedan}</span>`:''}</div>
 ${ag?'':p.gustos?`<button class="primary cl-add" data-a="clSurt" data-id="${p.id}">${n?`Agregar otro (${n})`:'Elegir gustos'}</button>`:n?`<div class="cl-step"><button data-a="clMenos" data-id="${p.id}" aria-label="Uno menos">−</button><b>${n}</b><button data-a="clMas" data-id="${p.id}" aria-label="Uno más" ${n>=p.quedan?'disabled':''}>+</button></div>`:`<button class="primary cl-add" data-a="clMas" data-id="${p.id}">Agregar</button>`}</div></div>`}
 function cliSurtModal(p){const T=p.total,ks=p.gustos,r={};ks.forEach(g=>r[g.id]=0);let n=0,v=0;while(n<T&&v<200){v++;let dio=false;for(const g of ks){if(n>=T)break;if(g.stock>r[g.id]){r[g.id]++;n++;dio=true}}if(!dio)break}
@@ -1550,17 +1558,73 @@ function cliListo(){const r=CLI.env;return`<div class="cl-listo card"><div class
 ${r.pts?`<p class="cl-pts">⭐ Al retirar y pagar sumás <b>${r.pts} puntos</b>.</p>`:''}
 <a class="btn primary cl-ok" href="${waURL(cliWaTxt(r))}" target="_blank" rel="noopener">Avisar por WhatsApp</a><p class="muted" style="font-size:13px;margin:6px 0 0">Si cambiás algo o se te hace tarde, escribinos.</p>
 <button class="ghost" style="width:100%;margin-top:10px" data-a="clNuevo">Hacer otro pedido</button></div>`}
-function cliTortasV(){const T=cliTortas(),t=CLI.torta,y=CLI.yo,man=new Date(Date.now()+2*864e5);const fmin=fechaISO(new Date(Date.now()+864e5));
-  return`<div class="cl-intro"><h1>Tortas por encargo 🎂</h1><p class="muted">Para cumpleaños y festejos: elegí el sabor, contanos qué te imaginás y lo coordinamos por WhatsApp.</p><p class="cl-precio">Torta entera <b>${fmt(MORC.torta)}</b> <small class="muted">· si querés decoración especial te pasamos el precio</small></p></div>
-<h2 class="cat">1. Elegí el sabor</h2><div class="cl-tortas">${T.map(x=>`<button class="cl-torta${t===x.nombre?' sel':''}" data-a="clTorta" data-n="${esc(x.nombre)}" aria-pressed="${t===x.nombre}">${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy">`:'<div class="ph">MÖR</div>'}<b>${esc(x.nombre)}</b>${x.desc?`<small class="muted">${esc(x.desc)}</small>`:''}</button>`).join('')}<button class="cl-torta${t==='Otro'?' sel':''}" data-a="clTorta" data-n="Otro"><div class="ph">?</div><b>Otra idea</b><small class="muted">Contanos qué querés</small></button></div>
-<h2 class="cat" id="cl-t2">2. Contanos los detalles</h2><form data-f="clTortaEnv" class="card cl-form">
-<label>Sabor<input name="sabor" value="${esc(t&&t!=='Otro'?t:'')}" placeholder="Elegí arriba o escribilo" required></label>
-<div class="cl-2"><label>¿Para qué día?<input name="fecha" type="date" min="${fmin}" value="${fechaISO(man)}" required></label><label>¿Para cuántas personas?<input name="personas" inputmode="numeric" placeholder="Ej: 15"></label></div>
-<label>Ocasión<select name="ocasion"><option>Cumpleaños</option><option>Aniversario</option><option>Baby shower</option><option>Bautismo / comunión</option><option>Egreso</option><option>Sin ocasión especial</option><option>Otra</option></select></label>
-<label>Texto en la torta (opcional)<input name="texto" maxlength="60" placeholder="Ej: Feliz cumple Sofi"></label>
-<label>Temática, colores o decoración (opcional)<textarea name="deco" rows="2" maxlength="300" placeholder="Ej: tonos pastel, con flores, temática de Frozen…"></textarea></label>
+/* Tortas por encargo: lista y precios de referencia de MÖR (dic 2026). Precio = torta según tamaño + decoración. */
+const TE={
+  niv:{clasica:[45000,65000,90000],media:[50000,72000,98000],premium:[55000,80000,110000]},
+  nivTxt:{clasica:'Clásicas',media:'Especiales',premium:'Premium'},
+  tam:[['16','16 cm','10 a 12 porciones'],['20','20 cm','16 a 18 porciones'],['24','24 cm','25 a 28 porciones'],['2p','Dos pisos','16 cm sobre 24 cm']],
+  lista:[
+    ['clasica-ddl','Clásica dulce de leche y crema','clasica','Bizcochuelo de vainilla, dulce de leche y crema chantilly','🍰'],
+    ['clasica-choco','Clásica de chocolate','clasica','Bizcochuelo de chocolate, dulce de leche y crema. Cubierta de crema o ganache','🍫'],
+    ['mixta','Mixta','clasica','Bizcochuelo de vainilla y chocolate, dulce de leche y crema','🍰'],
+    ['durazno','Durazno y crema','clasica','Vainilla con crema, duraznos en almíbar y dulce de leche','🍑'],
+    ['banana','Banana y dulce de leche','clasica','Vainilla con dulce de leche, banana y crema','🍌'],
+    ['frutillas','Frutillas con crema','media','Vainilla con crema, frutillas y dulce de leche','🍓'],
+    ['merenguitos','Dulce de leche y merenguitos','media','Vainilla con dulce de leche, merenguitos y crema','🤍'],
+    ['nueces','Dulce de leche y nueces','media','Vainilla o chocolate con dulce de leche, nueces y crema','🌰'],
+    ['bariloche','Bariloche','media','Chocolate con crema, dulce de leche y chocolate. Cubierta de ganache','🍫'],
+    ['oreo','Oreo','media','Chocolate con crema oreo y dulce de leche','🖤'],
+    ['bonobon','Bon o Bon','media','Chocolate con crema Bon o Bon y dulce de leche. Ganache y bombones','🍬'],
+    ['frutosrojos','Frutos rojos','media','Vainilla con crema, frutos rojos y dulce de leche','🫐'],
+    ['chocotorta','Chocotorta','media','Galletitas de chocolate, dulce de leche y queso crema','🍫'],
+    ['selva','Selva negra','premium','Chocolate al kirsch con crema y cerezas. Virutas de chocolate','🍒'],
+    ['tresleches','Tres leches','premium','Vainilla bañado en tres leches. Merengue o crema con canela','🥛'],
+    ['rogel','Rogel','premium','Capas de masa hojaldrada con dulce de leche y merengue italiano','🍯'],
+    ['balcarce','Balcarce','premium','Vainilla con dulce de leche, merengue, castañas o nueces y crema. Coco','🥥']],
+  deco:[['foto','Fototorta','Lámina comestible con foto, nombre o personaje',8000],['color','Color y nombre','Crema de color, nombre escrito, perlas o confites',6000],['drip','Drip','Chorreado de chocolate o de color en los bordes',8000],['dripc','Drip completo','Drip con macarons, bombones o golosinas arriba',15000],['dorado','Dorado o glitter','Pintura dorada o brillo comestible',5000],['topper','Topper','Cartel con nombre o frase',5000],['flores','Flores o frutas','Flores comestibles, frutas frescas o frutos rojos',10000],['tema','Temática','Figuras modeladas o personajes, diseño a pedido',0]],
+  biz:[['Vainilla'],['Chocolate'],['Mixto (vainilla y chocolate)'],['Limón'],['Naranja'],['Marmolado'],['Red velvet',1],['Zanahoria',1]],
+  rel:[['Dulce de leche'],['Dulce de leche con banana'],['Dulce de leche con chips de chocolate'],['Crema chantilly'],['Crema con durazno'],['Mousse de limón'],['Ganache de chocolate'],['Dulce de leche con merenguitos',1],['Dulce de leche con nueces',1],['Crema con frutillas',1],['Crema con frutos rojos',1],['Crema bariloche',1],['Crema oreo',1],['Crema Bon o Bon',1],['Nutella',1],['Mousse de chocolate',1]],
+  cob:[['Crema chantilly blanca'],['Crema chantilly de color'],['Crema con chocolate'],['Ganache de chocolate semiamargo'],['Ganache de chocolate blanco'],['Merengue italiano'],['Cacao o coco rallado'],['Drip de chocolate',1],['Buttercream',1]],
+  vitrina:95000,numero:60000,dosPisos:20000};
+const tePlus=(L,v)=>!!(L.find(x=>x[0]===v)||[])[1];
+function teSel(){const t=CLI.tt;if(!t||!t.id)return null;
+  if(t.id==='arma'){const media=tePlus(TE.biz,t.biz)||tePlus(TE.rel,t.r1)||tePlus(TE.rel,t.r2)||tePlus(TE.cob,t.cob);return{tipo:'arma',nombre:'Armada a tu gusto',nivel:media?'media':'clasica'}}
+  if(t.id==='numero')return{tipo:'numero',nombre:'Número o letra'};
+  const l=TE.lista.find(x=>x[0]===t.id);if(l)return{tipo:'lista',nombre:l[1],nivel:l[2],desc:l[3]};
+  const v=cliTortas().find(x=>'v-'+x.id===t.id);return v?{tipo:'vitrina',nombre:v.nombre}:null}
+function tePrecio(){const s=teSel(),t=CLI.tt;if(!s)return null;let base;
+  if(s.tipo==='vitrina')base=TE.vitrina;
+  else if(s.tipo==='numero')base=TE.numero*Math.max(1,String(t.letras||'').replace(/\s/g,'').length);
+  else{const P=TE.niv[s.nivel];base=t.tam==='2p'?P[0]+P[2]+TE.dosPisos:P[TE.tam.findIndex(x=>x[0]===t.tam)]??P[1]}
+  const dec=(t.deco||[]).reduce((a,k)=>a+((TE.deco.find(d=>d[0]===k)||[])[3]||0),0);
+  return{base,dec,total:base+dec,tema:(t.deco||[]).includes('tema')}}
+const desde=n=>`desde ${fmt(TE.niv[n][0])}`;
+function teCard(id,nombre,sub,precio,foto,emo){const sel=CLI.tt&&CLI.tt.id===id;return`<button class="cl-torta${sel?' sel':''}" data-a="clTorta" data-n="${id}" aria-pressed="${sel}">${foto?`<img src="${esc(foto)}" alt="" loading="lazy" width="400" height="300">`:`<div class="cl-ph">${emo||'🎂'}</div>`}<b>${esc(nombre)}</b>${sub?`<small class="muted">${esc(sub)}</small>`:''}<span class="cl-tp">${precio}</span></button>`}
+function cliTortasV(){const V=cliTortas(),t=CLI.tt=CLI.tt||{id:'',tam:'20',deco:[]};
+  const grupo=n=>`<h3 class="cl-gt">${TE.nivTxt[n]} <small class="muted">· ${desde(n)}</small></h3><div class="cl-tortas">${TE.lista.filter(l=>l[2]===n).map(l=>teCard(l[0],l[1],l[3],desde(n),'',l[4])).join('')}</div>`;
+  return`<div class="cl-intro"><h1>Tortas por encargo 🎂</h1><p class="muted">Elegí la torta, el tamaño y la decoración. Te mostramos el precio y nos mandás el pedido por WhatsApp.</p><p class="cl-aviso">📅 Se encargan con <b>48 a 72 hs</b> de anticipación y una <b>seña del 50%</b>.</p></div>
+<h2 class="cat">1. Elegí tu torta</h2>
+<div class="cl-tortas">${teCard('arma','Armá tu torta','Elegí bizcochuelo, hasta dos rellenos y la cubierta',desde('clasica'),'','✨')}${teCard('numero','Número o letra','Con forma de número o letra, decorada. 15 a 18 porciones',`${fmt(TE.numero)} c/u`,'','🔢')}</div>
+${grupo('clasica')}${grupo('media')}${grupo('premium')}
+${V.length?`<h3 class="cl-gt">De nuestra vitrina <small class="muted">· torta entera ${fmt(TE.vitrina)}</small></h3><div class="cl-tortas">${V.map(x=>teCard('v-'+x.id,x.nombre,x.desc,fmt(TE.vitrina),x.foto)).join('')}</div>`:''}
+<div id="cl-t2">${t.id?teForm():''}</div>`}
+function teForm(){const t=CLI.tt,s=teSel(),y=CLI.yo;if(!s)return'';const fmin=fechaISO(new Date(Date.now()+2*864e5));
+  const opt=(L,v,vacio)=>`${vacio?`<option value="">${vacio}</option>`:''}${L.map(([n,p])=>`<option value="${esc(n)}" ${v===n?'selected':''}>${esc(n)}${p?' (+)':''}</option>`).join('')}`;
+  const P=s.nivel&&TE.niv[s.nivel];
+  return`<h2 class="cat">2. ${esc(s.nombre)}</h2><form data-f="clTortaEnv" class="card cl-form" id="te-form">${s.desc?`<p class="muted" style="margin:0">${esc(s.desc)}</p>`:''}
+${s.tipo==='arma'?`<div class="cl-2"><label>Bizcochuelo<select name="biz">${opt(TE.biz,t.biz)}</select></label><label>Cubierta<select name="cob">${opt(TE.cob,t.cob)}</select></label></div><div class="cl-2"><label>Relleno 1<select name="r1">${opt(TE.rel,t.r1)}</select></label><label>Relleno 2 (opcional)<select name="r2">${opt(TE.rel,t.r2,'Sin segundo relleno')}</select></label></div><small class="muted">Las opciones con (+) pasan la torta a Especial.</small>`:''}
+${s.tipo==='numero'?`<label>¿Qué números o letras?<input name="letras" value="${esc(t.letras||'')}" maxlength="6" placeholder="Ej: 30 o ANA"></label><label>Sabor<select name="biz">${opt(TE.biz,t.biz)}</select></label>`:''}
+${P?`<h3>Tamaño</h3><div class="cl-tams">${TE.tam.map(([k,n,d])=>`<button type="button" class="${t.tam===k?'sel':''}" data-a="clTam" data-k="${k}"><b>${n}</b><small>${d}</small><span>${fmt(k==='2p'?P[0]+P[2]+TE.dosPisos:P[TE.tam.findIndex(x=>x[0]===k)])}</span></button>`).join('')}</div>`:''}
+<h3>Decoración <small class="muted">(opcional)</small></h3><div class="cl-decos">${TE.deco.map(([k,n,d,pr])=>`<label class="cl-deco"><input type="checkbox" name="deco" value="${k}" ${(t.deco||[]).includes(k)?'checked':''}><span><b>${n}</b><small class="muted">${d}</small></span><em>${pr?'+'+fmt(pr):'a cotizar'}</em></label>`).join('')}</div>
+<div class="cl-2"><label>¿Para qué día?<input name="fecha" type="date" min="${fmin}" value="${esc(t.fecha&&t.fecha>=fmin?t.fecha:fmin)}" required></label><label>Ocasión<select name="ocasion">${['Cumpleaños','Aniversario','Baby shower','Bautismo / comunión','Egreso','Sin ocasión especial','Otra'].map(o=>`<option ${t.ocasion===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+<label>Texto en la torta (opcional)<input name="texto" maxlength="60" value="${esc(t.texto||'')}" placeholder="Ej: Feliz cumple Sofi"></label>
+<label>Ideas, colores o temática (opcional)<textarea name="ideas" rows="2" maxlength="300" placeholder="Ej: tonos pastel con flores">${esc(t.ideas||'')}</textarea></label>
 <div class="cl-2"><label>Tu nombre<input name="nombre" value="${esc(y.nombre)}" required></label><label>Celular<input name="tel" type="tel" inputmode="tel" value="${esc(y.tel)}" required></label></div>
-<button class="primary cl-ok">${cliIco('wa')} Pedir presupuesto por WhatsApp</button><p class="muted" style="font-size:13px;margin:6px 0 0">Si tenés una foto de referencia, mandala en el mismo chat.</p></form>`}
+<div class="cl-precio-box" id="te-precio">${tePrecioHTML()}</div>
+<button class="primary cl-ok">${cliIco('wa')} Encargar por WhatsApp</button><p class="muted" style="font-size:13px;margin:0">Si tenés una foto de referencia, mandala en el mismo chat. Te confirmamos el precio final y los datos para la seña.</p></form>`}
+function tePrecioHTML(){const p=tePrecio();if(!p)return'';return`<div class="row"><span>Torta</span><b>${fmt(p.base)}</b></div>${p.dec?`<div class="row"><span>Decoración</span><b>+${fmt(p.dec)}</b></div>`:''}${p.tema?`<div class="row"><span>Temática</span><b>+${fmt(20000)} a ${fmt(35000)}</b></div>`:''}<div class="row big"><b>Precio estimado</b><b>${p.tema?'desde ':''}${fmt(p.total+(p.tema?20000:0))}</b></div><div class="row"><span>Seña (50%)</span><b>${fmt(Math.round((p.total+(p.tema?20000:0))/2))}</b></div>`}
+function teLeer(){const f=document.getElementById('te-form');if(!f||!CLI.tt)return;const fd=new FormData(f),t=CLI.tt;['biz','r1','r2','cob','letras','fecha','ocasion','texto','ideas'].forEach(k=>{if(fd.has(k))t[k]=fd.get(k)});t.deco=fd.getAll('deco');if(fd.get('nombre')!=null)CLI.yo.nombre=fd.get('nombre');if(fd.get('tel')!=null)CLI.yo.tel=fd.get('tel')}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(!MOR_PUB||!e.target.closest||!e.target.closest('#te-form'))return;teLeer();const p=document.getElementById('te-precio');if(p)p.innerHTML=tePrecioHTML()}));
 function cliPuntos(){const f=CLI.d.puntos,y=CLI.yo,P=CLI.pts;
   if(!f.activo)return`<div class="cl-intro"><h1>Puntos MÖR ⭐</h1><p class="muted">Muy pronto vas a sumar puntos con cada compra para canjear por descuentos. ¡Seguinos en Instagram para enterarte!</p></div>`;
   return`<div class="cl-intro"><h1>Puntos MÖR ⭐</h1><p class="muted">Con cada compra sumás <b>${f.porMil} puntos por cada ${fmt(1000)}</b>. Cada punto vale ${fmt(1)} de descuento y los usás desde los ${f.minimo} puntos.</p></div>
@@ -1598,7 +1662,8 @@ const AC={
   clDia(b){cliForm();CLI.dia=b.dataset.d;CLI.hora=CLI.dia==='manana'?'10:00':'';render()},
   clPago(b){CLI.pago=b.dataset.p;cliForm();render()},
   clNuevo(){CLI.env=null;CLI.ver=false;CLI.tab='pedir';render();scrollTo(0,0)},
-  clTorta(b){CLI.torta=b.dataset.n;render();const e=document.getElementById('cl-t2');if(e)e.scrollIntoView({behavior:'smooth'})},
+  clTorta(b){teLeer();const id=b.dataset.n;CLI.tt=Object.assign(CLI.tt||{},{id});if(id==='arma'){CLI.tt.biz=CLI.tt.biz||'Vainilla';CLI.tt.r1=CLI.tt.r1||'Dulce de leche';CLI.tt.cob=CLI.tt.cob||'Crema chantilly blanca'}if(id==='numero')CLI.tt.biz=CLI.tt.biz||'Vainilla';render();const e=document.getElementById('cl-t2');if(e)e.scrollIntoView({behavior:'smooth'})},
+  clTam(b){teLeer();CLI.tt.tam=b.dataset.k;render()},
   async clInstalar(){const e=window.__instalar;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}window.__instalar=null;render()}
 };
 /* lo escrito en el formulario no se pierde al tocar Hoy/Mañana o el medio de pago */
@@ -1611,10 +1676,16 @@ const FC={
       CLI.enviando=false;if(!r.ok){render();return toast(r.error||'No se pudo enviar. Probá de nuevo.',1)}
       CLI.env=Object.assign(r,{pts:cliPtsPor(r.total)});CLI.cart=[];CLI.nota='';CLI.hora='';cliGuardar();CLI.d=null;CLI.cargando=0;render();scrollTo(0,0)}
     catch(e){CLI.enviando=false;render();toast('Sin conexión. Podés mandar el pedido por WhatsApp.',1)}},
-  clTortaEnv(d){const nombre=(d.nombre||'').trim();if(!(d.sabor||'').trim())return toast('Elegí o escribí el sabor',1);if(nombre.length<2||(d.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);
-    CLI.yo={nombre,tel:d.tel.trim()};cliGuardar();const f=new Date(d.fecha+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-    const t=`¡Hola MÖR! Quiero encargar una torta 🎂\n\n• Sabor: ${d.sabor.trim()}\n• Para el ${f}${d.personas?`\n• Para ${d.personas} personas`:''}\n• Ocasión: ${d.ocasion}${d.texto?`\n• Texto: "${d.texto.trim()}"`:''}${d.deco?`\n• Decoración: ${d.deco.trim()}`:''}\n\nA nombre de ${nombre} (${d.tel.trim()})`;
-    open(waURL(t),'_blank','noopener')},
+  clTortaEnv(){teLeer();const t=CLI.tt,s=teSel(),p=tePrecio(),y=CLI.yo,nombre=(y.nombre||'').trim();if(!s)return toast('Elegí la torta',1);
+    if(nombre.length<2||String(y.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);if(s.tipo==='numero'&&!String(t.letras||'').trim())return toast('Escribí el número o las letras',1);
+    cliGuardar();const f=new Date(t.fecha+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}),tm=TE.tam.find(x=>x[0]===t.tam),dec=(t.deco||[]).map(k=>(TE.deco.find(d=>d[0]===k)||[])[1]).filter(Boolean);
+    const L=[`• Torta: ${s.nombre}${s.tipo==='lista'?` (${TE.nivTxt[s.nivel].replace(/s$/,'')})`:''}`];
+    if(s.tipo==='arma')L.push(`• Bizcochuelo: ${t.biz}`,`• Relleno: ${[t.r1,t.r2].filter(Boolean).join(' y ')}`,`• Cubierta: ${t.cob}`);
+    if(s.tipo==='numero')L.push(`• Números/letras: ${t.letras}`,`• Sabor: ${t.biz}`);
+    if(s.nivel&&tm)L.push(`• Tamaño: ${tm[1]}${t.tam==='2p'?' (16 + 24 cm)':` (${tm[2]})`}`);
+    L.push(`• Decoración: ${dec.length?dec.join(', '):'simple'}`,`• Para el ${f} · ${t.ocasion||'Cumpleaños'}`);if(t.texto)L.push(`• Texto: "${t.texto.trim()}"`);if(t.ideas)L.push(`• Ideas: ${t.ideas.trim()}`);
+    const tot=p.total+(p.tema?20000:0);
+    open(waURL(`¡Hola MÖR! Quiero encargar una torta 🎂\n\n${L.join('\n')}\n\nPrecio estimado: ${p.tema?'desde ':''}${fmt(tot)} (seña ${fmt(Math.round(tot/2))})\nA nombre de ${nombre} (${String(y.tel).trim()})`),'_blank','noopener')},
   async clPts(d){const tel=(d.tel||'').replace(/\D/g,'');if(tel.length<8)return toast('Escribí tu celular con la característica',1);CLI.yo.tel=d.tel.trim();cliGuardar();CLI.ptsErr='';
     try{const r=await fetch('/api/mor?a=puntos&tel='+encodeURIComponent(tel),{cache:'no-store'}).then(r=>r.json());if(!r.ok){CLI.ptsErr=r.error||'No pudimos buscar tus puntos.';CLI.pts=null}else CLI.pts=r}catch(e){CLI.ptsErr='Sin conexión. Probá de nuevo.'}render()},
   async clPeya(d){const nombre=(d.nombre||'').trim();if(nombre.length<2||(d.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);CLI.yo={nombre,tel:d.tel.trim()};cliGuardar();
@@ -1622,7 +1693,7 @@ const FC={
       if(!r.ok)return toast(r.error||'No se pudo anotar',1);CLI.peyaOk=r.puntos||0;CLI.pts=null;render()}catch(e){toast('Sin conexión. Probá de nuevo.',1)}}
 };
 document.addEventListener('input',e=>{if(!MOR_PUB||!e.target.matches||!e.target.matches('[data-clbusca]'))return;CLI.busca=e.target.value;const P=CLI.d.platos,q=norm(CLI.busca);const ver=P.filter(p=>(!CLI.cat||p.cat===CLI.cat)&&(!q||norm(p.nombre+' '+p.desc+' '+p.cat).includes(q)));const cats=[...new Set(P.map(p=>p.cat))];
-  const el=document.getElementById('cl-lista');if(el)el.innerHTML=cliListaHTML(CLI.cat||q?[[CLI.cat||'Resultados',ver]]:cats.map(c=>[c,ver.filter(p=>p.cat===c)]))});
+  const el=document.getElementById('cl-lista');if(el)el.innerHTML=cliListaHTML(cliArmar(ver,cats,q))});
 function vTomar(){return`<div class="ptitle"><div><h1>Tomar pedido</h1><small>Para el mozo desde el celular: ve el stock en vivo, elige la mesa y manda a cocina y barra.</small></div></div>${vCliente('mozo')}`}
 
 /* salón */
