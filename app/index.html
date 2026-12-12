@@ -12,7 +12,9 @@
 <title>ta-ca — tu local, encendido</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316130F'/%3E%3Crect x='8' y='20' width='48' height='24' rx='12' fill='%23c4f82a'/%3E%3Ccircle cx='44' cy='32' r='8.5' fill='%2316130F'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
-<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href=/^\/mor\/(clientes|carta)\/?$/.test(location.pathname)?'/mor/clientes/manifest.webmanifest':'/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
+<script>if(/^\/mor\/(clientes|carta)\/?$/.test(location.pathname))try{window.__cartaP=fetch('/api/mor?a=carta').then(function(r){return r.ok?r.json():Promise.reject()})}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href=/^\/mor\/(clientes|carta)\/?$/.test(location.pathname)?'/mor/clientes/manifest.webmanifest':'/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="/assets/fonts/inter.woff" as="font" type="font/woff" crossorigin>
 <script src="/assets/js/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -481,7 +483,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .cl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.cl-2{grid-template-columns:1fr}}
 .cl-listo{text-align:center;max-width:520px;margin:20px auto}.cl-listo .cl-lns{text-align:left;margin:14px 0}.cl-ok-ic{width:64px;height:64px;border-radius:50%;background:var(--grad);color:var(--sobre);display:grid;place-items:center;font-size:34px;margin:6px auto 8px}
 .cl-precio{margin:6px 0 0;font-size:16px}.cl-precio small{display:inline}
-.chip.ofc{background:#FDE7C8;color:#8A4B00}.ofstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.ofstrip s{opacity:.6;font-weight:400}
+#nuevaver{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:200;border-radius:99px;padding:12px 20px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;max-width:92vw}
+.btn-of{background:#FDE7C8;border-color:#F2C27B;color:#8A4B00;font-weight:700}.chip.ofc{background:#FDE7C8;color:#8A4B00}.ofstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.ofstrip s{opacity:.6;font-weight:400}
 .nav-ban{position:relative;display:block;width:100%;text-align:left;border:0;padding:0;margin:14px 0 4px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2E6B4F 0%,#163D2C 70%);color:#fff;min-height:132px;box-shadow:0 8px 22px rgba(22,61,44,.25)}
 .cl .nav-ban svg{fill:initial;stroke:none;stroke-width:initial}.cl .nav-ban .nav-orn{position:absolute;right:0;top:0;width:72%;height:100%;pointer-events:none}.cl .nav-ban .nav-gorro{position:absolute;left:-6px;top:-10px;width:78px;height:66px;transform:rotate(-14deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .nav-txt{position:relative;display:flex;flex-direction:column;gap:3px;padding:52px 18px 16px;max-width:78%}.nav-txt small{color:#E8C77A;font-weight:700;letter-spacing:.02em}.nav-txt b{font-size:20px;line-height:1.15}.nav-txt span{font-size:14px;opacity:.9}.nav-txt em{font-style:normal;font-weight:800;margin-top:6px;background:#E8C77A;color:#163D2C;align-self:flex-start;border-radius:99px;padding:6px 14px}
@@ -1466,7 +1469,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${MOR?'<button data-a="ofertas">🏷 Ofertas del día</button>':''}<button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${MOR?'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>':''}<button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
 ${bandejaApp()}${ofertasStrip()}
 <div class="vend"><div>
@@ -1515,9 +1518,13 @@ const CLI=(()=>{let g={};try{g=JSON.parse(localStorage.getItem(CLK)||'{}')}catch
 function cliGuardar(){try{localStorage.setItem(CLK,JSON.stringify({cart:CLI.cart,yo:CLI.yo}))}catch(e){}}
 const waURL=t=>`https://wa.me/${MORC.wa}?text=${encodeURIComponent(t)}`;
 const cliPeya=()=>(CLI.d&&CLI.d.info&&CLI.d.info.peya)||MORC.peya;
-function cliCargar(){CLI.err='';fetch('/api/mor?a=carta',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{CLI.d=d;
+const CLCK='mor-carta';
+/* la carta de la última visita se muestra al instante y se actualiza por detrás */
+function cliCargar(fresca){CLI.err='';if(!CLI.d){try{const c=JSON.parse(localStorage.getItem(CLCK)||'null');if(c&&c.platos)CLI.d=Object.assign(c,{vieja:1})}catch(e){}}
+  const p=(!fresca&&window.__cartaP)||fetch('/api/mor?a=carta'+(fresca?'&t='+Date.now():''),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());window.__cartaP=null;
+  p.then(d=>{CLI.d=d;try{localStorage.setItem(CLCK,JSON.stringify(d))}catch(e){}
   /* lo que quedó en el carrito de otra visita y ya no está, se saca */
-  CLI.cart=CLI.cart.filter(l=>d.platos.some(p=>p.id===l.id));renderSafe()}).catch(()=>{CLI.err='No pudimos cargar los productos. Revisá la conexión y tocá Reintentar.';renderSafe()})}
+  CLI.cart=CLI.cart.filter(l=>d.platos.some(p=>p.id===l.id));if(!document.querySelector('input:focus,textarea:focus,select:focus'))renderSafe()}).catch(()=>{if(CLI.d)return;CLI.err='No pudimos cargar los productos. Revisá la conexión y tocá Reintentar.';renderSafe()})}
 const cliP=id=>CLI.d&&CLI.d.platos.find(p=>p.id===id);
 const cliTot=()=>CLI.cart.reduce((a,l)=>{const p=cliP(l.id);return a+(p?p.precio*l.cant:0)},0);
 const cliN=()=>CLI.cart.reduce((a,l)=>a+l.cant,0);
@@ -1730,7 +1737,7 @@ const FC={
     CLI.yo={nombre,tel:d.tel.trim()};CLI.nota=d.nota||'';CLI.hora=d.hora;cliGuardar();CLI.enviando=true;render();
     try{const r=await fetch('/api/mor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'pedido',web:d.web||'',nombre,tel,dia:CLI.dia,hora:d.hora,pago:CLI.pago,nota:CLI.nota,lines:CLI.cart})}).then(r=>r.json());
       CLI.enviando=false;if(!r.ok){render();return toast(r.error||'No se pudo enviar. Probá de nuevo.',1)}
-      CLI.env=Object.assign(r,{pts:cliPtsPor(r.total)});CLI.cart=[];CLI.nota='';CLI.hora='';cliGuardar();CLI.d=null;CLI.cargando=0;render();scrollTo(0,0)}
+      CLI.env=Object.assign(r,{pts:cliPtsPor(r.total)});CLI.cart=[];CLI.nota='';CLI.hora='';cliGuardar();render();cliCargar(true);scrollTo(0,0)}
     catch(e){CLI.enviando=false;render();toast('Sin conexión. Podés mandar el pedido por WhatsApp.',1)}},
   clTortaEnv(){teLeer();const t=CLI.tt,s=teSel(),p=tePrecio(),y=CLI.yo,nombre=(y.nombre||'').trim();if(!s)return toast('Elegí la torta',1);
     if(nombre.length<2||String(y.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);if(s.tipo==='numero'&&!String(t.letras||'').trim())return toast('Escribí el número o las letras',1);
@@ -3451,7 +3458,9 @@ route();
     try{fetch('/api/alerta',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({mensaje:msg,local:LID||CLID||null,detalle:{donde:(clienteMode?'QR mesa '+clienteMode:pantallaMode?'pantalla':tab||'inicio')+' · '+location.pathname,rol:rol||(EQ?'equipo':''),stack:String(stack||'').slice(0,800)}})}).catch(()=>{})}catch(e){}}
   window.addEventListener('error',e=>{if(e.filename&&!e.filename.startsWith(location.origin))return;avisar(e.message,e.error&&e.error.stack)});
   window.addEventListener('unhandledrejection',e=>{const r=e.reason;avisar(r&&r.message||String(r),r&&r.stack)});})();
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!QS.get('mock')){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!QS.get('mock')){const habia=!!navigator.serviceWorker.controller;window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60e3)}).catch(()=>{}));
+  /* cuando sale una versión nueva de la app se avisa con un botón para actualizar (no se recarga sola para no cortar una venta) */
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!habia||document.getElementById('nuevaver'))return;const b=document.createElement('button');b.id='nuevaver';b.className='primary';b.textContent='🔄 Hay una versión nueva · Tocá para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)})}
 window.addEventListener('online',()=>{if(enNube()){push();pull()}else if(cloudClient())cargarCarta()});
 window.addEventListener('offline',()=>{if(enNube())estadoNube('off')});
 arrancarCuentas();
