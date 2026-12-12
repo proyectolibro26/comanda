@@ -9,7 +9,10 @@ const r3=x=>Math.round(x*1000)/1000;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const plato=id=>S.platos.find(p=>p.id===id);
 const insumo=id=>S.insumos.find(i=>i.id===id);
-const activos=()=>S.platos.filter(p=>p.activo!==false);
+/* lo que más se vende va primero: Tortas y Sánguches de miga; el resto de las categorías sigue en su orden */
+const CAT_PRIM=['Tortas','Sánguches de miga'];
+function ordenCat(L){const r=c=>{const i=CAT_PRIM.indexOf(c);return i<0?99:i};return L.map((p,i)=>[p,i]).sort((a,b)=>r(a[0].cat)-r(b[0].cat)||a[1]-b[1]).map(x=>x[0])}
+const activos=()=>ordenCat(S.platos.filter(p=>p.activo!==false));
 const disp=p=>{const e=Object.entries(p.receta);if(!e.length)return 999;return Math.max(0,Math.floor(Math.min(...e.map(([i,c])=>insumo(i)?insumo(i).stock/c:0))+1e-6))};
 function lineInfo(l){
   const p=plato(l.id),mods=(l.mods||[]).map(m=>p.mods.find(x=>x.id===m)).filter(Boolean);
