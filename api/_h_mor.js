@@ -69,7 +69,7 @@ async function guardarCon(cambio) {
 function carta(S) {
   const X = nucleo(S, 'App clientes');
   const ins = id => { const i = S.insumos.find(x => x.id === id); return i ? { id: i.id, nombre: i.nombre, stock: Math.max(0, Math.floor(+i.stock || 0)) } : null; };
-  const platos = S.platos.filter(p => p.activo !== false && +p.precio > 0).map(p => {
+  const platos = X.ordenCat(S.platos.filter(p => p.activo !== false && +p.precio > 0)).map(p => {
     const of = X.ofertaHoy(p);
     const o = { id: p.id, nombre: p.nombre, cat: p.cat || 'Otros', precio: of ? +of.precio : +p.precio, foto: p.foto || '', desc: p.desc || '', quedan: X.disp(p) };
     if (of) { o.antes = +p.precio; o.oferta = of.nota || ''; }
