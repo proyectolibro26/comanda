@@ -59,7 +59,7 @@ label.chk span{margin-left:auto;color:var(--muted)}
 .st-nuevo{background:var(--bluebg);color:var(--blue)}.st-preparando{background:var(--warnbg);color:var(--warn)}.st-listo,.st-entregado,.st-enviado{background:var(--okbg);color:var(--ok)}
 .grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.grid2.caja-cols>div:last-child{order:-1}}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.grid2.caja-cols>div:last-child{order:0}}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:top}
@@ -484,6 +484,7 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .cl-listo{text-align:center;max-width:520px;margin:20px auto}.cl-listo .cl-lns{text-align:left;margin:14px 0}.cl-ok-ic{width:64px;height:64px;border-radius:50%;background:var(--grad);color:var(--sobre);display:grid;place-items:center;font-size:34px;margin:6px auto 8px}
 .cl-precio{margin:6px 0 0;font-size:16px}.cl-precio small{display:inline}
 #nuevaver{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:200;border-radius:99px;padding:12px 20px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;max-width:92vw}
+[id^="c-"]{scroll-margin-top:72px}.caja-salto{display:none;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.caja-salto .chip{flex:none;min-height:38px;padding:8px 14px;font-size:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}@media(max-width:860px){.caja-salto{display:flex}}
 .btn-of{background:#FDE7C8;border-color:#F2C27B;color:#8A4B00;font-weight:700}.chip.ofc{background:#FDE7C8;color:#8A4B00}.ofstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.ofstrip s{opacity:.6;font-weight:400}
 .nav-ban{position:relative;display:block;width:100%;text-align:left;border:0;padding:0;margin:14px 0 4px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2E6B4F 0%,#163D2C 70%);color:#fff;min-height:132px;box-shadow:0 8px 22px rgba(22,61,44,.25)}
 .cl .nav-ban svg{fill:initial;stroke:none;stroke-width:initial}.cl .nav-ban .nav-orn{position:absolute;right:0;top:0;width:72%;height:100%;pointer-events:none}.cl .nav-ban .nav-gorro{position:absolute;left:-6px;top:-10px;width:78px;height:66px;transform:rotate(-14deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
@@ -1841,14 +1842,15 @@ function vCaja(){
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
 ${barraCaja()}
 ${dueno?kpisVentas(dias):''}
+<div class="caja-salto" role="navigation" aria-label="Ir a">${[['c-porcobrar','Por cobrar'+(g.length?` (${g.length})`:'')],['c-cobrados','Cobrados'],...(dueno?[['c-cajon','💵 Cajón']]:[]),['c-egresos','💸 Egresos'],['c-turno','Turno']].map(([i,t])=>`<button class="chip" data-a="saltar" data-id="${i}">${t}</button>`).join('')}</div>
 <div class="grid2 caja-cols"><div>
-<section class="card"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
+<section class="card" id="c-porcobrar"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
 <small>${x.peds.map(p=>`#${p.num}: ${p.items.map(itemTxt).join(', ')}${p.envio?' + envío':''}`).join(' · ')}</small>
 ${qrEnEspera(x.key)?`<div class="qr-esp"><span class="qr-dot" aria-hidden="true"></span>Esperando pago con QR · ${fmt(qrEnEspera(x.key).monto)}</div>`:''}<div class="btns">${qrEnEspera(x.key)?`<button class="btn-mpqr small" data-a="qrVer" data-g="${x.key}">Ver QR</button>`:`<button class="primary small" data-a="cobrar" data-g="${x.key}">Cobrar</button>`}<button class="small" data-a="imprimirPrecuenta" data-g="${x.key}">🖨 Precuenta</button>${dueno?`<button class="small ghost bad" data-a="anularGrupo" data-g="${x.key}">Anular</button>`:''}</div></div>`).join(''):'<p class="muted">No hay cuentas abiertas.</p>'}</section>
-<section class="card"><h2>Cobrados</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
+<section class="card" id="c-cobrados"><h2>Cobrados</h2>${cobs.length?`<div class="tablewrap"><table><thead><tr><th>Fecha y hora</th><th>Cuenta</th><th>Medios</th><th class="n">Importe</th>${dueno?'<th></th>':''}</tr></thead><tbody>
 ${dias.map(d=>`<tr class="dia"><td colspan="${ncol}"><b>${d.label}</b>${dueno?`<span>${d.n} ${d.n===1?'venta':'ventas'} · <b>${fmt(d.total)}</b></span>`:''}</td></tr>${d.cobs.map(x=>`<tr class="mov ${x.anulado?'off':''}" data-a="verCobro" data-i="${COBS_VIS.push(x)-1}" title="Ver qué se vendió"><td>${hm(x.ts)}<small>${fechaCorta(x.ts)}</small></td><td>${esc(x.grupo)}${x.descuento?`<small>desc. ${x.descPct}%</small>`:''}${x.propina?`<small>propina ${fmt(x.propina)}</small>`:''}${x.anulado?'<small class="badt">ANULADO</small>':''}</td><td>${Object.entries(x.pagos).filter(([,v])=>v>0).map(([m,v])=>`${MEDIO[m]} ${fmt(v)}`).join('<br>')}</td><td class="n">${fmt(x.total+x.propina)}${x.hist?'':` <button class="link" data-a="imprimirTicket" data-id="${x.id}" aria-label="Imprimir ticket">🖨</button>`}${x.hist?'':x.factura?`<br>${chipFactura(x)}`:(!x.anulado&&arcaListo()&&(rol==='dueno'||rol==='cajera')?`<br><button class="link" data-a="facturar" data-id="${x.id}">🧾 Facturar</button>`:'')}</td>${dueno?`<td>${x.anulado||x.hist?'':`<button class="link" data-a="anularCobro" data-id="${x.id}">anular</button>`}</td>`:''}</tr>`).join('')}`).join('')}</tbody></table></div>`:'<p class="muted">Todavía no hay cobros.</p>'}${(CAJAH.datos||[]).length?'<small class="muted" style="display:block;margin-top:8px">Los días ya cerrados se muestran para consultar; no se pueden anular ni facturar desde acá.</small>':''}</section>
 </div><div>
-${dueno?`<section class="card saldo"><h2>💵 Efectivo en el cajón <span class="chip">solo titular</span></h2>${(()=>{const ts=[...S.cobros.map(x=>x.ts),...S.egresos.map(x=>x.ts)].filter(Boolean),d=ts.length?Math.min(...ts):Date.now(),nd=new Set(ts.map(diaDe)).size;return`<small class="muted" style="display:block;margin:-4px 0 8px">Cuenta desde el <b>${fechaCorta(d)}</b>${nd>1?` · junta ${nd} días sin cerrar. Para que arranque de cero cada día, cerrá el día en <b>Cierre</b>.`:''}</small>`})()}
+${dueno?`<section class="card saldo" id="c-cajon"><h2>💵 Efectivo en el cajón <span class="chip">solo titular</span></h2>${(()=>{const ts=[...S.cobros.map(x=>x.ts),...S.egresos.map(x=>x.ts)].filter(Boolean),d=ts.length?Math.min(...ts):Date.now(),nd=new Set(ts.map(diaDe)).size;return`<small class="muted" style="display:block;margin:-4px 0 8px">Cuenta desde el <b>${fechaCorta(d)}</b>${nd>1?` · junta ${nd} días sin cerrar. Para que arranque de cero cada día, cerrá el día en <b>Cierre</b>.`:''}</small>`})()}
 <div class="row"><span>Apertura (cambio)</span><span>${fmt(S.apertura)} <button class="link" data-a="editApertura">editar</button></span></div>
 <div class="row"><span>+ Cobros en efectivo</span><span>${fmt(c.porMedio.efectivo)}</span></div>
 <div class="row"><span>− Pagos sacados del cajón</span><span>${fmt(c.egCajaT)}</span></div>
@@ -1865,7 +1867,7 @@ ${vTurno(dueno)}</section>
 }
 function formArqueo(){return`<form data-f="arqueo" class="inline" style="margin-top:10px"><label>Contar la caja: efectivo que hay en el cajón<input name="monto" inputmode="decimal" required autocomplete="off" placeholder="Ej: 150000"></label><button class="primary" style="align-self:end">${S.arqueo?'Volver a contar':'Guardar arqueo'}</button></form>`}
 function vEgresos(c,dueno){const def=MOR?'guardado':'caja';
-  return`<section class="card"><h2>Pagos / egresos</h2>
+  return`<section class="card" id="c-egresos"><h2>Pagos / egresos</h2>
 <form data-f="egreso"><div class="inline"><label>Concepto<input name="concepto" placeholder="Ej: pago verdulería" required></label><label style="max-width:130px">Monto<input name="monto" inputmode="decimal" required></label></div>
 <div class="inline"><label>¿De dónde salió la plata?<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k===def?'selected':''}>${n}</option>`).join('')}</select></label><button class="primary" style="align-self:end">Anotar pago</button></div>
 <small class="muted" style="display:block;margin-top:4px">Solo lo que sale del <b>efectivo de la caja de hoy</b> se resta del cajón.</small></form>
@@ -2120,7 +2122,7 @@ function barraCaja(){return S.turno?`<div class="card estado-caja abierta"><span
 function vTurno(dueno){
   let h='';
   if(!S.turno)h='';
-  else{const x=calcTurno(S.turno);h=`<section class="card"><h2>Turno de caja <span class="chip ok">abierto</span></h2><div class="row"><span><b>${esc(S.turno.cajera)}</b></span><span>desde las ${hm(S.turno.inicio)}</span></div><div class="row"><span>Cobros en este turno</span><b>${x.n}</b></div>
+  else{const x=calcTurno(S.turno);h=`<section class="card" id="c-turno"><h2>Turno de caja <span class="chip ok">abierto</span></h2><div class="row"><span><b>${esc(S.turno.cajera)}</b></span><span>desde las ${hm(S.turno.inicio)}</span></div><div class="row"><span>Cobros en este turno</span><b>${x.n}</b></div>
 ${dueno?`<div class="row"><span>Arrancó con</span><b>${fmt(S.turno.apertura)}</b></div><div class="row"><span>Efectivo que debería haber</span><b>${fmt(x.esperado)}</b></div>`:''}
 <div class="btns"><button class="primary" data-a="cerrarTurno">Cerrar caja y contar</button></div></section>`}
   if(S.turnos.length)h+=`<section class="card"><h2>Cajas cerradas hoy</h2>${S.turnos.map(t=>dueno?`<div class="row"><span><b>${esc(t.cajera)}</b><small>${hm(t.inicio)} a ${hm(t.fin)} · ${t.n} cobros · ${fmt(t.ventas)}</small></span><span style="text-align:right"><small>Esperado ${fmt(t.esperado)} · contó ${fmt(t.contado)}</small><b class="${t.diferencia<0?'badt':'ok'}">${t.diferencia===0?'Justo ✓':(t.diferencia>0?'Sobran ':'Faltan ')+fmt(Math.abs(t.diferencia))}</b></span></div>`
@@ -2474,6 +2476,7 @@ const A={
   vvaciar(){C.cart=[];render()},
   promo(){promoModal()},
   ofertas(){ofertasModal()},
+  saltar(b){const e=document.getElementById(b.dataset.id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
   ofertaPct(b){const sel=document.getElementById('of-plato'),o=sel&&sel.selectedOptions[0];if(!o||!o.value)return toast('Primero elegí el producto',1);const pr=+o.dataset.precio,v=Math.round(pr*(1-b.dataset.n/100)/100)*100;document.getElementById('of-precio').value=v},
   ofertaQuitar(b){const o=(S.ofertas||[]).find(x=>x.id===b.dataset.id);if(!o)return;S.ofertas=S.ofertas.filter(x=>x!==o);const p=plato(o.platoId);audit('Oferta del día',`Quitada · ${p?p.nombre:''} ${fmt(+o.precio)} · ${o.dia}`);save();render();ofertasModal()},
   promoPaso(b){const x=document.querySelector(`[data-promo="${b.dataset.k}"]`);if(!x)return;x.value=Math.max(0,Math.floor(+x.value||0)+(+b.dataset.d));promoSuma()},
