@@ -18,6 +18,14 @@ async function leer() {
   const [l] = await sbSelect(`taca_locales?select=id,data,version&id=eq.${LOCAL}`);
   return l || null;
 }
+// para mirar (carta y puntos) se traen solo las partes que hacen falta, no toda la historia del local
+const PARTES = { carta: ['platos', 'insumos', 'ofertas', 'fidelidad', 'morInfo', 'negocio'], puntos: ['clientes', 'ptsSolic', 'fidelidad'] };
+async function leerPartes(ks) {
+  const [l] = await sbSelect(`taca_locales?select=${ks.map(k => `${k}:data->${k}`).join(',')}&id=eq.${LOCAL}`);
+  if (!l) return null;
+  const data = {}; ks.forEach(k => { if (l[k] != null) data[k] = l[k]; });
+  return { data };
+}
 // corre el núcleo de ta-ca (el mismo de la app) sobre los datos del local
 function nucleo(S, por) {
   if (!nucleoSrc) nucleoSrc = fs.readFileSync(path.join(__dirname, '..', 'nucleo.js'), 'utf8');
@@ -171,10 +179,12 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const q = req.query || {};
-      const l = await leer();
+      if (!PARTES[q.a]) return res.status(400).json({ error: 'Acción desconocida' });
+      const l = await leerPartes(PARTES[q.a]);
       if (!l) return res.status(404).json({ error: 'Local no encontrado' });
       const S = l.data || {};
-      if (q.a === 'carta') return res.status(200).json(carta(S));
+      // la carta se guarda unos segundos en el servidor de Vercel: los clientes la reciben al instante
+      if (q.a === 'carta') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=300'); return res.status(200).json(carta(S)); }
       if (q.a === 'puntos') { const r = puntos(S, q.tel); return res.status(r.error ? 400 : 200).json(r); }
       return res.status(400).json({ error: 'Acción desconocida' });
     }
