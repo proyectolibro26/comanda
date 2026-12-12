@@ -17,9 +17,9 @@ function lineInfo(l){
   const receta={...(l.rec&&Object.keys(l.rec).length?l.rec:p.receta)};
   mods.forEach(m=>{if(!m.ins||m.tipo==='nota')return;if(m.tipo==='quita')delete receta[m.ins];else receta[m.ins]=r3((receta[m.ins]||0)+m.cant)});
   const detalle=l.rec?Object.entries(l.rec).filter(([,c])=>c>0).map(([i,c])=>`${c} ${insumo(i)?insumo(i).nombre:i}`):[];
-  const lista=p.precio+mods.reduce((a,m)=>a+(+m.precio||0),0);
+  const of=ofertaHoy(p),lista=(of?+of.precio:p.precio)+mods.reduce((a,m)=>a+(+m.precio||0),0);
   /* l.pm: precio por unidad cargado a mano al vender (promos, combos); l.pmMotivo explica el cambio */
-  return{p,mods,receta,detalle,lista,precio:l.pm!=null?l.pm:lista};
+  return{p,mods,receta,detalle,lista,oferta:!!of,precio:l.pm!=null?l.pm:lista};
 }
 function needFor(lines){const need={};lines.forEach(l=>{const{receta}=lineInfo(l);Object.entries(receta).forEach(([i,c])=>need[i]=r3((need[i]||0)+c*l.cant))});return need}
 function faltante(lines){for(const [ins,c] of Object.entries(needFor(lines))){const i=insumo(ins);if(!i||i.stock<c-1e-9)return i?i:{nombre:ins}}return null}
@@ -27,7 +27,7 @@ function armarPedido(o){
   const f=o.libre?null:faltante(o.lines);
   if(f){const pl=o.lines.map(l=>lineInfo(l)).find(x=>x.receta[f.id]);return{error:`No alcanza el stock para ${pl?pl.p.nombre:'el pedido'} (falta ${f.nombre})`}}
   const need=needFor(o.lines);
-  const items=o.lines.map(l=>{const x=lineInfo(l);return{id:x.p.id,nombre:x.p.nombre,precio:x.precio,...(l.pm!=null?{precioLista:x.lista,precioMotivo:l.pmMotivo||''}:{}),cant:l.cant,mods:x.mods.map(m=>m.nombre).concat(x.detalle||[]),modIds:l.mods||[],area:x.p.area||'cocina'}});
+  const items=o.lines.map(l=>{const x=lineInfo(l);return{id:x.p.id,nombre:x.p.nombre,precio:x.precio,...(l.pm!=null?{precioLista:x.lista,precioMotivo:l.pmMotivo||''}:x.oferta?{precioLista:x.p.precio,precioMotivo:'Oferta del día'}:{}),cant:l.cant,mods:x.mods.map(m=>m.nombre).concat(x.detalle||[]),modIds:l.mods||[],area:x.p.area||'cocina'}});
   const subtotal=items.reduce((a,i)=>a+i.precio*i.cant,0),envio=o.origen==='whatsapp'?S.envio:0;
   return{need,ped:{origen:o.origen,por:o.por||'',mesa:o.mesa||null,cliente:o.cliente||'',tel:o.tel||'',direccion:o.direccion||'',items,subtotal,envio,total:subtotal+envio,estado:'nuevo',medio:o.medio||null,cobrado:false,pideCuenta:false,consumo:need,anulado:false,nota:o.nota||''}};
 }
@@ -37,6 +37,9 @@ function crearPedido(o){
   const ped=Object.assign({id:uid(),num:S.nextNum++,ts:Date.now()},a.ped);
   S.pedidos.push(ped);save();return ped;
 }
+/* ofertas del día (MÖR): precio especial de un producto solo en la fecha cargada */
+function ofertaHoy(p){const h=fechaISO();return p&&(S.ofertas||[]).find(o=>o.platoId===p.id&&o.dia===h&&+o.precio>0)||null}
+function precioHoy(p){const o=ofertaHoy(p);return o?+o.precio:+p.precio}
 function fechaISO(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const fechaLinda=f=>{const [y,m,d]=f.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})};
 /* reservas por WhatsApp */
