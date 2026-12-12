@@ -12,7 +12,7 @@
 <title>ta-ca — tu local, encendido</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316130F'/%3E%3Crect x='8' y='20' width='48' height='24' rx='12' fill='%23c4f82a'/%3E%3Ccircle cx='44' cy='32' r='8.5' fill='%2316130F'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f172a">
-<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href='/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalar=e;if(window.render)try{render()}catch(x){}});addEventListener('appinstalled',()=>{window.__instalar=null});(function(){var d=document.documentElement,mor=/^\/mor(\/|$)/.test(location.pathname);window.TEMA_K=mor?'mor-tema':'taca-tema';if(mor){d.dataset.marca='mor';document.title='MÖR · Pastelería y Miga';var q=function(s){return document.querySelector(s)};q('link[rel=manifest]').href=/^\/mor\/(clientes|carta)\/?$/.test(location.pathname)?'/mor/clientes/manifest.webmanifest':'/mor/manifest.webmanifest';q('link[rel=apple-touch-icon]').href='/mor/icono-180.png';q('link[rel=icon]').href='/mor/icono-192.png';q('meta[name=apple-mobile-web-app-title]').content='MÖR';}try{d.dataset.tema=localStorage.getItem(window.TEMA_K)||(mor?'claro':'oscuro')}catch(e){d.dataset.tema=mor?'claro':'oscuro'}if(mor){var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d.dataset.tema==='oscuro'?'#17100F':'#FBF7F5'}})()</script>
 <link rel="preload" href="/assets/fonts/inter.woff" as="font" type="font/woff" crossorigin>
 <script src="/assets/js/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -459,6 +459,30 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 .prog.pago i{background:var(--ok)}.mg .prog{height:6px;margin:4px 0 0;grid-column:1/-1}
 .mkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.mkpis div{background:var(--soft);border-radius:12px;padding:10px 12px}.mkpis small{display:block;color:var(--muted);font-size:12px}.mkpis b{font-size:18px;font-variant-numeric:tabular-nums}
 /* catálogo público */
+.cl{max-width:980px;margin:0 auto;padding:14px 14px 150px}
+.cl-hero{border-radius:22px;overflow:hidden;position:relative;background:#3B1F24;margin-bottom:16px}.cl-hero .cl-bg{width:100%;height:190px;object-fit:cover;display:block;opacity:.5}.cl-hero .mor-img{position:absolute;left:18px;top:18px;height:96px;filter:brightness(0) invert(1)}
+.cl-acc{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px}.cl-a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.94);color:#3B1F24;border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px;text-decoration:none;min-height:44px}.cl-a.wa{background:#25D366;color:#fff}
+.cl svg,.cl-a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cl-intro h1,.cl-h1{font-size:24px;margin:4px 0 4px}.cl-intro p{margin:0 0 6px}.cl h2.cat{margin:22px 0 10px;font-size:19px}
+.cl-filtros{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 0;margin:0 -2px}.cl-busca{width:100%;margin:0 0 8px;font-size:16px}
+.cl .cat-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.cl-it div{display:flex;flex-direction:column;gap:2px;flex:1}.cl-it small{font-size:13px;line-height:1.3}.cl-it.ag{opacity:.6}
+.cl-pr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 8px;flex-wrap:wrap}.cl-add{width:100%;margin-top:auto;min-height:44px}
+.cl-step{display:flex;align-items:center;gap:6px;margin-top:auto}.cl-step button{width:44px;height:44px;padding:0;border-radius:12px;font-size:22px;font-weight:700;flex:none}.cl-step b{min-width:26px;text-align:center;font-size:17px}.cl-it .cl-step{justify-content:space-between}
+.cl-bar{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;padding:14px 16px;border:0;border-radius:16px;background:var(--grad);color:var(--sobre);font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(59,31,36,.28)}.cl-bar span:nth-child(2){flex:1;text-align:left}.cl-bn{background:rgba(255,255,255,.25);border-radius:99px;min-width:28px;padding:2px 8px}
+.cl-nav{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}.cl-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 2px;font-size:12px;font-weight:600;color:var(--muted);position:relative;min-height:52px;border-radius:12px}.cl-nav button span{font-size:21px;line-height:1}.cl-nav button.sel{color:var(--acc);background:var(--soft)}.cl-nav i{position:absolute;top:2px;left:55%;background:var(--marca);color:#fff;font-style:normal;font-size:11px;border-radius:99px;padding:1px 6px}
+.cl-top{margin:4px 0 6px}.cl-lns{display:grid;gap:10px}.cl-ln{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line2)}.cl-ln span:first-child{display:flex;flex-direction:column}.cl-ln .cl-step{margin:0}.cl-sub{grid-column:2;text-align:right}
+.cl-pts{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.cl-form{display:grid;gap:12px}.cl-form h2{font-size:17px;margin:6px 0 -4px}.cl-form label{display:grid;gap:4px;font-weight:600;font-size:14px}.cl-form input,.cl-form select,.cl-form textarea{font-size:16px;width:100%}
+.cl-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cl-chips>button{border-radius:99px;padding:10px 16px;min-height:44px}.cl-chips>button.sel{background:var(--grad);color:var(--sobre);border-color:transparent}.cl-hora{display:flex!important;align-items:center;gap:8px;font-weight:600}.cl-hora input{width:auto}
+.cl-ok{width:100%;padding:15px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}.cl-alt{font-size:14px;text-align:center;margin:0}.cl-alt a{color:var(--acc);font-weight:700}.cl-trampa{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.cl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.cl-2{grid-template-columns:1fr}}
+.cl-listo{text-align:center;max-width:520px;margin:20px auto}.cl-listo .cl-lns{text-align:left;margin:14px 0}.cl-ok-ic{width:64px;height:64px;border-radius:50%;background:var(--grad);color:var(--sobre);display:grid;place-items:center;font-size:34px;margin:6px auto 8px}
+.cl-precio{margin:6px 0 0;font-size:16px}.cl-precio small{display:inline}
+.cl-tortas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.cl-torta{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;border-radius:16px;background:var(--card);border:2px solid var(--line);gap:2px}.cl-torta img,.cl-torta .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--marca);font-size:26px;font-weight:800}.cl-torta b,.cl-torta small{padding:0 10px}.cl-torta b{padding-top:6px}.cl-torta small{padding-bottom:10px;font-size:12px}.cl-torta.sel{border-color:var(--marca);box-shadow:0 0 0 3px var(--soft)}
+.cl-gustos{display:grid;gap:6px}.cl-gustos .row{gap:8px}.cl-gustos .cl-step{margin:0}.cl-radio{display:flex;align-items:center;gap:10px;padding:10px 0;font-weight:600}.cl-radio input{width:22px;height:22px;flex:none;margin:0}
+.cl-saldo{text-align:center}.cl-saldo>b{display:block;font-size:44px;line-height:1.1;margin:4px 0;color:var(--acc)}.cl-saldo>b span{font-size:18px}.cl-movs{text-align:left;margin-top:12px;font-size:14px}.cl-como{margin:0;padding-left:20px;display:grid;gap:8px}
+.cl-datos{display:grid;gap:4px;padding:8px}.cl-datos a{display:flex;align-items:center;gap:14px;padding:12px 10px;border-radius:12px;color:var(--ink);text-decoration:none}.cl-datos a:hover{background:var(--soft)}.cl-datos svg{width:26px;height:26px;color:var(--acc)}.cl-datos span{display:flex;flex-direction:column}
+.cl-pie{text-align:center;font-size:13px;margin-top:30px}
 .cat-pub{max-width:980px;margin:0 auto;padding:20px 16px 60px}
 .cat-hero{border-radius:20px;overflow:hidden;position:relative;margin-bottom:18px;background:#3B1F24}
 .cat-hero img{width:100%;height:220px;object-fit:cover;display:block;opacity:.55}
@@ -516,7 +540,7 @@ const egDe=e=>DEEG[e.de]?e.de:(MOR?'guardado':'caja'),egCaja=e=>egDe(e)==='caja'
 const DIA7=7*864e5;
 function peyaPend(){return(S.peyaPend||[]).concat(S.cobros.filter(c=>!c.anulado&&!c.peyaOk&&(c.pagos.pedidosya||0)>0).map(c=>({id:c.id,ts:c.ts,monto:c.pagos.pedidosya,grupo:c.grupo}))).sort((a,b)=>a.ts-b.ts)}
 const mediosCero=()=>Object.fromEntries(Object.keys(MEDIO).map(k=>[k,0]));
-const MOR_PUB=MOR&&/^\/mor\/carta\/?$/.test(location.pathname);
+const MOR_PUB=MOR&&/^\/mor\/(carta|clientes)\/?$/.test(location.pathname);
 const LOGO=MOR?'<img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
 const ROLES={
   dueno:{pin:'1234',nombre:'Dueño',tabs:['cierre','salon','caja','tomar','cocina','reservas','stock','carta','clientes','whatsapp','mesas','menu']},
@@ -640,8 +664,11 @@ function renumerar(m,remoto){
 function fusionar(remoto,ver){
   const d=makeDiff(SY.base,S),m=applyDiff(clone(remoto),d);
   if(d)renumerar(m,remoto);
-  S=m;SY.base=clone(remoto);SY.ver=ver;saveLocal();persistSync();renderSafe();
+  S=m;SY.base=clone(remoto);SY.ver=ver;saveLocal();persistSync();avisarWeb();renderSafe();
 }
+let WEBV=null;
+function avisarWeb(){if(!MOR||!rol)return;const ids=(S.pedidos||[]).filter(p=>p.web&&!p.cobrado&&!p.anulado).map(p=>p.id);if(!WEBV){WEBV=new Set(ids);return}const nuevos=ids.filter(i=>!WEBV.has(i));nuevos.forEach(i=>WEBV.add(i));
+  if(nuevos.length){const p=S.pedidos.find(x=>x.id===nuevos[nuevos.length-1]);setTimeout(()=>toast(`📱 Nuevo pedido de la app #${p.num} · ${p.cliente} · retira ${retiroTxt(p)}`),300);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}}
 async function push(){
   if(!enNube()||SY.pushing||!SY.base||SY.sinPin)return;SY.pushing=true;
   try{
@@ -1259,7 +1286,7 @@ function grupos(){
   const g={};
   abiertos().forEach(p=>{
     const k=p.origen==='mesa'?'m'+p.mesa:p.origen==='mostrador'?'p'+p.num:'w'+p.num;
-    g[k]=g[k]||{key:k,nombre:p.origen==='mesa'?'Mesa '+p.mesa:p.origen==='mostrador'?'🥡 Para llevar #'+p.num+' · '+p.cliente:'🛵 Delivery #'+p.num+' · '+p.cliente,peds:[],total:0,cuenta:false,medioDecl:null};
+    g[k]=g[k]||{key:k,nombre:p.origen==='mesa'?'Mesa '+p.mesa:p.origen==='mostrador'?(p.web?'📱 App #'+p.num+' · '+p.cliente+' · retira '+retiroTxt(p):'🥡 Para llevar #'+p.num+' · '+p.cliente):'🛵 Delivery #'+p.num+' · '+p.cliente,peds:[],total:0,cuenta:false,medioDecl:null};
     g[k].peds.push(p);g[k].total+=p.total;if(p.pideCuenta)g[k].cuenta=true;if(p.medio)g[k].medioDecl=p.medio;
   });
   return Object.values(g).sort((a,b)=>b.cuenta-a.cuenta);
@@ -1396,6 +1423,14 @@ function buscarHTML(k,ph){return`<div class="buscador"><input type="search" data
 function aplicarBusqueda(){for(const k of Object.keys(BUSCA)){const q=norm(BUSCA[k]),ws=q.split(/\s+/).filter(Boolean);let n=0,tot=0;
   document.querySelectorAll(`[data-bq="${k}"]`).forEach(el=>{const enCat=!(k==='vender'&&VCAT&&!ws.length&&el.dataset.cat!==VCAT);const ok=enCat&&ws.every(w=>el.dataset.q.includes(w));el.hidden=!ok;if(enCat)tot++;if(ok)n++});
   const v=document.querySelector(`[data-bvacio="${k}"]`);if(v)v.hidden=!(ws.length&&!n&&tot)}}
+/* MÖR: pedidos que llegan de la app de clientes y compras de PedidosYa que piden puntos */
+const retiroTxt=p=>p.retiro?`${p.retiro.fecha&&p.retiro.fecha!==fechaISO()?(p.retiro.fecha===fechaISO(new Date(Date.now()+864e5))?'mañana':new Date(p.retiro.fecha+'T12:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})):'hoy'}${p.retiro.hora?' '+p.retiro.hora:''}`:'';
+const waCli=(tel,t)=>{let d=telN(tel);if(d.length===10)d='549'+d;else if(/^0\d{10}$/.test(d))d='549'+d.slice(1);return`https://wa.me/${d}?text=${encodeURIComponent(t)}`};
+function bandejaApp(){if(!MOR)return'';const w=abiertos().filter(p=>p.web).sort((a,b)=>String((a.retiro||{}).fecha||'').localeCompare(String((b.retiro||{}).fecha||''))||String((a.retiro||{}).hora||'').localeCompare(String((b.retiro||{}).hora||''))),ps=S.ptsSolic||[];
+  if(!w.length&&!ps.length)return'';
+  return`${w.length?`<section class="card bandeja"><h2>📱 Pedidos de la app para retirar <span class="chip warn">${w.length}</span></h2>${w.map(p=>`<div class="grp"><div class="row"><b>#${p.num} · ${esc(p.cliente)}</b><span><span class="chip">Retira ${esc(retiroTxt(p))}</span> <b>${fmt(p.total)}</b></span></div><small>${p.items.map(itemTxt).join(', ')}${p.medio?` · paga con ${MEDIO[p.medio]||p.medio}`:''}${p.nota&&!/^Retira [^·]*$/.test(p.nota)?` · ${esc(p.nota.replace(/^Retira [^·]*·\s*/,''))}`:''}</small>
+<div class="btns"><button class="primary small" data-a="cobrar" data-g="p${p.num}">Cobrar</button>${p.tel?`<a class="btn small" href="${waCli(p.tel,`¡Hola ${p.cliente.split(' ')[0]}! Tu pedido #${p.num} de MÖR ya está listo para retirar 🧁`)}" target="_blank" rel="noopener">💬 Avisar que está listo</a>`:''}</div></div>`).join('')}</section>`:''}
+${ps.length?`<section class="card bandeja"><h2>⭐ Puntos de PedidosYa para revisar <span class="chip warn">${ps.length}</span></h2><p class="muted" style="margin-top:0;font-size:14px">Fijate en el portal de PedidosYa que el pedido exista y el total coincida. Si está bien, tocá Sumar.</p>${ps.map(x=>`<div class="row" style="flex-wrap:wrap;gap:8px"><span><b>${esc(x.nombre)}</b> · ${esc(x.tel)}<br><small>Pedido ${esc(x.ref)} · ${fmt(x.monto)} · ${new Date(x.ts).toLocaleDateString('es-AR')}</small></span><span class="btns" style="margin:0"><button class="small primary" data-a="peyaPts" data-id="${x.id}" data-ok="1">Sumar ${ptsPor(x.monto)} puntos</button><button class="small ghost" data-a="peyaPts" data-id="${x.id}">Rechazar</button></span></div>`).join('')}</section>`:''}`}
 function vVender(){
   const ps=activos(),cats=[...new Set(ps.map(p=>p.cat))];if(VCAT&&!cats.includes(VCAT))VCAT='';
   const ver=ps;
@@ -1404,6 +1439,7 @@ function vVender(){
   const hoyV=vendidoHoy();
   return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button><button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
+${bandejaApp()}
 <div class="vend"><div>
 ${buscarHTML('vender','Buscar producto…')}
 <div class="vend-cats"><button class="${VCAT?'':'sel'}" data-a="vcat" data-c="">Todo</button>${cats.map(c=>`<button class="${VCAT===c?'sel':''}" data-a="vcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
@@ -1443,18 +1479,150 @@ function vMetas(){const M=S.metas;
 ${L.map(g=>{const ok=(g.pagado||0)>=g.monto,pp=g.monto?Math.min(100,(g.pagado||0)/g.monto*100):0;return`<div class="mg ${ok?'ok':''}"><span class="n"><b>${esc(g.nombre)}</b><small>${ok?'Pagado':g.pagado?'Pagado '+fmt(g.pagado)+' · falta '+fmt(g.monto-g.pagado):'Sin pagar'}${venc(g)}${(g.pagos||[]).length?' · '+g.pagos.map(x=>DEEG[x.de].split(' ')[0]+' '+fmt(x.monto)).join(', '):''}</small></span><span class="m">${fmt(g.monto)}</span>
 <span class="btns" style="margin:0">${ok?`<button class="small ghost" data-a="mgDeshacer" data-id="${g.id}">Deshacer</button>`:`<button class="small" data-a="mgPagar" data-id="${g.id}">Pagar</button>`}<button class="small ghost" data-a="mgEditar" data-id="${g.id}" aria-label="Editar ${esc(g.nombre)}">✎</button></span>${g.pagado&&!ok?`<div class="prog"><i style="width:${pp}%"></i></div>`:''}</div>`}).join('')||'<p class="muted">No hay gastos en esta lista.</p>'}
 <form data-f="mgAgregar" class="inline" style="margin-top:12px"><label>Gasto<input name="nombre" required placeholder="ej: Gas"></label><label>Monto<input name="monto" inputmode="decimal" required></label><label>Vence (opcional)<input name="vence" type="date"></label><button class="primary">Agregar</button></form></section>`}
-let PUB=null;
-function vCatPub(){
-  if(!PUB&&!NB)PUB={err:'La carta no está disponible en este momento.'};
-  if(!PUB){PUB={cargando:true};NB.carta(MOR_ID,0).then(r=>{PUB=r?{ok:true,platos:(r.platos||[]).filter(p=>p.precio>0),insumos:r.insumos||[],negocio:r.negocio}:{err:'La carta no está disponible en este momento.'};renderSafe()}).catch(()=>{PUB={err:'Sin conexión. Probá de nuevo en un rato.'};renderSafe()})}
-  const hero=`<div class="cat-hero"><img src="/mor/fotos/vitrina.jpg" alt="Vitrina de MÖR"><img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301"></div>`;
-  if(!PUB.ok)return`<div class="cat-pub">${hero}<p class="muted">${PUB.err?esc(PUB.err):'Cargando la carta…'}</p></div>`;
-  const stk=id=>{const i=PUB.insumos.find(x=>x.id===id);return i?i.stock:null};
-  const agot=p=>{const k=Object.keys(p.receta||{});return k.length===1&&String(k[0]).startsWith('pt-')&&stk(k[0])!==null&&stk(k[0])<=0};
-  const cats=[...new Set(PUB.platos.map(p=>p.cat))];
-  return`<div class="cat-pub">${hero}<p class="muted" style="margin:0 0 6px">Precios actualizados. Consultá por tortas enteras y pedidos especiales.</p>
-${cats.map(c=>`<h2 class="cat">${esc(c)}</h2><div class="cat-grid">${PUB.platos.filter(p=>p.cat===c).map(p=>`<div class="cat-it">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`:''}<div><b>${esc(p.nombre)}</b>${p.desc?`<small class="muted">${esc(p.desc)}</small><br>`:''}<span class="price">${fmt(p.precio)}</span></div></div>`).join('')}</div>`).join('')}
-<p class="muted" style="margin-top:30px;font-size:13px;text-align:center">MÖR · Pastelería y Miga</p></div>`}
+/* MÖR · app de clientes (/mor/clientes): pedir para retirar, tortas por encargo, puntos y contacto. Sin cuenta. */
+const MORC={wa:'5492804191295',waTxt:'280 419-1295',ig:'morpasteleriaymiga',dir:'Lewis Jones 710, Puerto Madryn',mail:'morpasteleriaymiga@gmail.com',peya:'https://www.pedidosya.com.ar/',torta:95000};
+const CLK='mor-cliente';
+const CLI=(()=>{let g={};try{g=JSON.parse(localStorage.getItem(CLK)||'{}')}catch(e){}return{tab:'pedir',d:null,err:'',cat:'',cart:Array.isArray(g.cart)?g.cart:[],yo:Object.assign({nombre:'',tel:''},g.yo||{}),dia:'hoy',hora:'',pago:'efectivo',nota:'',env:null,enviando:false,pts:null,ptsErr:'',peyaOk:null,torta:null,ver:false,busca:''}})();
+function cliGuardar(){try{localStorage.setItem(CLK,JSON.stringify({cart:CLI.cart,yo:CLI.yo}))}catch(e){}}
+const waURL=t=>`https://wa.me/${MORC.wa}?text=${encodeURIComponent(t)}`;
+const cliPeya=()=>(CLI.d&&CLI.d.info&&CLI.d.info.peya)||MORC.peya;
+function cliCargar(){CLI.err='';fetch('/api/mor?a=carta',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{CLI.d=d;
+  /* lo que quedó en el carrito de otra visita y ya no está, se saca */
+  CLI.cart=CLI.cart.filter(l=>d.platos.some(p=>p.id===l.id));renderSafe()}).catch(()=>{CLI.err='No pudimos cargar los productos. Revisá la conexión y tocá Reintentar.';renderSafe()})}
+const cliP=id=>CLI.d&&CLI.d.platos.find(p=>p.id===id);
+const cliTot=()=>CLI.cart.reduce((a,l)=>{const p=cliP(l.id);return a+(p?p.precio*l.cant:0)},0);
+const cliN=()=>CLI.cart.reduce((a,l)=>a+l.cant,0);
+const cliPtsPor=m=>{const f=CLI.d&&CLI.d.puntos;return f&&f.activo?Math.floor(m/1000*(+f.porMil||0)):0};
+const cliEn=id=>CLI.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
+const esTortaEntera=p=>/\b\d{2}\s?cm\b|entera/i.test(p.nombre);
+function cliTortas(){if(!CLI.d)return[];const vistos=new Set();return CLI.d.platos.filter(p=>p.cat==='Tortas'&&!esTortaEntera(p)).map(p=>({id:p.id,nombre:p.nombre.replace(/\s*\(porci[oó]n\)/i,'').replace(/^porci[oó]n( de)?( torta)?\s*/i,'Torta ').replace(/^./,c=>c.toUpperCase()),foto:p.foto,desc:p.desc&&!/^porci[oó]n/i.test(p.desc)?p.desc:''})).filter(t=>!vistos.has(t.nombre)&&vistos.add(t.nombre))}
+function cliHero(){return`<div class="cl-hero"><img class="cl-bg" src="/mor/fotos/vitrina.jpg" alt=""><img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">
+<div class="cl-acc"><a class="cl-a wa" href="${waURL('¡Hola MÖR! 👋')}" target="_blank" rel="noopener">${cliIco('wa')}WhatsApp</a><a class="cl-a" href="${esc(cliPeya())}" target="_blank" rel="noopener">${cliIco('peya')}PedidosYa</a><a class="cl-a" href="https://instagram.com/${MORC.ig}" target="_blank" rel="noopener">${cliIco('ig')}Instagram</a></div></div>`}
+function cliIco(k){const p={wa:'<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2.4 2.1 4.3 4.5 4.9l1-1.1 2 .9c-.2 1.2-1.3 1.8-2.5 1.6A7 7 0 0 1 8 10c-.2-1.2.4-2.3 1.6-2.5l.9 2z"/>',peya:'<circle cx="7" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M10 17h5l-2-7h-3M14 6h3l3 8"/>',ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'}[k]||'';return`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`}
+function cliNav(){const n=cliN();const it=[['pedir','🛍','Pedir'],['tortas','🎂','Tortas'],['puntos','⭐','Puntos'],['local','📍','El local']];
+  return`${n&&CLI.tab==='pedir'&&!CLI.ver?`<button class="cl-bar" data-a="clVer"><span class="cl-bn">${n}</span><span>Ver mi pedido</span><b>${fmt(cliTot())}</b></button>`:''}<div class="cl-nav" role="navigation" aria-label="Secciones">${it.map(([k,i,t])=>`<button class="${CLI.tab===k?'sel':''}" data-a="clTab" data-t="${k}" ${CLI.tab===k?'aria-current="page"':''}><span aria-hidden="true">${i}</span>${t}${k==='pedir'&&n?`<i>${n}</i>`:''}</button>`).join('')}</div>`}
+function vAppCli(){
+  if(!CLI.d&&!CLI.err&&!CLI.cargando){CLI.cargando=1;cliCargar()}
+  let c;
+  if(CLI.err&&!CLI.d&&!CLI.env)c=`<div class="card"><p>${esc(CLI.err)}</p><div class="btns"><button class="primary" data-a="clReintentar">Reintentar</button><a class="btn" href="${waURL('¡Hola MÖR! Quiero hacer un pedido 🧁')}" target="_blank" rel="noopener">Pedir por WhatsApp</a></div></div>`;
+  else if(!CLI.d&&!CLI.env)c='<p class="muted" style="text-align:center;padding:30px 0">Cargando productos…</p>';
+  if(CLI.env)c=cliListo();
+  else if(CLI.d)c=CLI.ver?cliPedido():{pedir:cliPedir,tortas:cliTortasV,puntos:cliPuntos,local:cliLocal}[CLI.tab]();
+  return`<div class="cl">${CLI.ver||CLI.env?'':cliHero()}${c}<p class="muted cl-pie">MÖR · Pastelería y Miga · ${esc(MORC.dir)}</p></div>${cliNav()}`}
+function cliPedir(){const P=CLI.d.platos,cats=[...new Set(P.map(p=>p.cat))];if(CLI.cat&&!cats.includes(CLI.cat))CLI.cat='';
+  const q=norm(CLI.busca||''),ver=P.filter(p=>(!CLI.cat||p.cat===CLI.cat)&&(!q||norm(p.nombre+' '+p.desc+' '+p.cat).includes(q)));
+  const lista=CLI.cat||q?[[CLI.cat||'Resultados',ver]]:cats.map(c=>[c,ver.filter(p=>p.cat===c)]);
+  return`<div class="cl-intro"><h1>Pedí y pasá a retirar</h1><p class="muted">Elegí lo que querés, decinos a qué hora pasás y te lo dejamos listo. Pagás al retirar${CLI.d.puntos.activo?' y sumás puntos':''}.</p></div>
+<div class="cl-filtros"><input class="cl-busca" type="search" placeholder="Buscar: brownie, miga, lemon…" value="${esc(CLI.busca)}" data-clbusca aria-label="Buscar producto"><div class="vend-cats"><button class="${CLI.cat?'':'sel'}" data-a="clCat" data-c="">Todo</button>${cats.map(c=>`<button class="${CLI.cat===c?'sel':''}" data-a="clCat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+<div id="cl-lista">${cliListaHTML(lista)}</div>`}
+function cliListaHTML(lista){return lista.filter(([,ps])=>ps.length).map(([c,ps])=>`<h2 class="cat">${esc(c)}</h2><div class="cat-grid">${ps.map(cliItem).join('')}</div>`).join('')||'<p class="muted">No encontramos ese producto. Probá con otra palabra o preguntanos por WhatsApp.</p>'}
+function cliItem(p){const n=cliEn(p.id),ag=p.quedan<=0,poco=!ag&&p.quedan<=3;
+  return`<div class="cat-it cl-it${ag?' ag':''}">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`:`<div class="ph">MÖR</div>`}<div><b>${esc(p.nombre)}</b>${p.desc?`<small class="muted">${esc(p.desc)}</small>`:''}
+<div class="cl-pr"><span class="price">${fmt(p.precio)}</span>${ag?'<span class="chip">Agotado hoy</span>':poco?`<span class="chip warn">Quedan ${p.quedan}</span>`:''}</div>
+${ag?'':p.gustos?`<button class="primary cl-add" data-a="clSurt" data-id="${p.id}">${n?`Agregar otro (${n})`:'Elegir gustos'}</button>`:n?`<div class="cl-step"><button data-a="clMenos" data-id="${p.id}" aria-label="Uno menos">−</button><b>${n}</b><button data-a="clMas" data-id="${p.id}" aria-label="Uno más" ${n>=p.quedan?'disabled':''}>+</button></div>`:`<button class="primary cl-add" data-a="clMas" data-id="${p.id}">Agregar</button>`}</div></div>`}
+function cliSurtModal(p){const T=p.total,ks=p.gustos,r={};ks.forEach(g=>r[g.id]=0);let n=0,v=0;while(n<T&&v<200){v++;let dio=false;for(const g of ks){if(n>=T)break;if(g.stock>r[g.id]){r[g.id]++;n++;dio=true}}if(!dio)break}
+  CLI.surt={id:p.id,r};
+  modal(`<h2>${esc(p.nombre)}</h2><p class="muted" style="margin-top:0">${fmt(p.precio)} · elegí ${T} en total</p>
+<div class="cl-gustos">${ks.map(g=>`<div class="row"><span>${esc(g.nombre.replace(/\s*\(.*\)$/,''))}${g.stock<=0?'<br><small class="muted">Sin stock</small>':''}</span><span class="cl-step"><button data-a="clSPaso" data-k="${g.id}" data-d="-1" aria-label="Uno menos">−</button><b data-sv="${g.id}">${r[g.id]}</b><button data-a="clSPaso" data-k="${g.id}" data-d="1" aria-label="Uno más">+</button></span></div>`).join('')}</div>
+<div class="row" style="margin-top:8px"><span class="muted">Elegidos</span><span id="clsum" class="chip ok">${n} de ${T}</span></div>
+${p.bebidas.length?`<h3 style="margin:14px 0 6px">Bebida</h3>${p.bebidas.map((b,i)=>`<label class="cl-radio"><input type="radio" name="clbeb" value="${b.id}" ${b.stock<=0?'disabled':''} ${b.stock>0&&!p.bebidas.slice(0,i).some(x=>x.stock>0)?'checked':''}> ${esc(b.nombre)}${b.stock<=0?' <small class="muted">· sin stock</small>':''}</label>`).join('')}`:''}
+<div class="btns"><button class="ghost" data-a="close">Cancelar</button><button class="primary" data-a="clSurtOk">Agregar al pedido</button></div>`)}
+function cliPedido(){const n=cliN(),tot=cliTot(),pts=cliPtsPor(tot),y=CLI.yo;
+  if(!n)return`<div class="cl-top"><button class="link" data-a="clVolver">← Seguir eligiendo</button></div><div class="card"><p>Tu pedido está vacío.</p><button class="primary" data-a="clVolver">Ver productos</button></div>`;
+  const t=new Date(Date.now()+30*6e4),m=t.getMinutes(),hh=m===0?t.getHours():m<=30?t.getHours():t.getHours()+1;
+  CLI._h=CLI.hora||(CLI.dia==='hoy'?String(hh%24).padStart(2,'0')+':'+(m>0&&m<=30?'30':'00'):'10:00');
+  return`<div class="cl-top"><button class="link" data-a="clVolver">← Seguir eligiendo</button></div><h1 class="cl-h1">Tu pedido</h1>
+<section class="card"><div class="cl-lns">${CLI.cart.map((l,i)=>{const p=cliP(l.id);if(!p)return'';const g=l.rec?Object.entries(l.rec).filter(([,c])=>c>0).map(([k,c])=>{const x=(p.gustos||[]).concat(p.bebidas||[]).find(x=>x.id===k);return`${c} ${x?x.nombre.replace(/\s*\(.*\)$/,''):''}`}).join(', '):'';
+  return`<div class="cl-ln"><span><b>${esc(p.nombre)}</b>${g?`<small class="muted">${esc(g)}</small>`:''}<small class="muted">${fmt(p.precio)} c/u</small></span><span class="cl-step"><button data-a="clLMenos" data-i="${i}" aria-label="Uno menos">−</button><b>${l.cant}</b><button data-a="clLMas" data-i="${i}" aria-label="Uno más">+</button></span><b class="cl-sub">${fmt(p.precio*l.cant)}</b></div>`}).join('')}</div>
+<div class="row big" style="margin-top:8px"><b>Total</b><b>${fmt(tot)}</b></div>${pts?`<p class="cl-pts">⭐ Con este pedido sumás <b>${pts} puntos</b></p>`:''}</section>
+<form data-f="clEnviar" class="card cl-form" novalidate><input name="web" tabindex="-1" autocomplete="off" class="cl-trampa" aria-hidden="true">
+<h2>¿Cuándo pasás a retirar?</h2><div class="cl-chips"><button type="button" class="${CLI.dia==='hoy'?'sel':''}" data-a="clDia" data-d="hoy">Hoy</button><button type="button" class="${CLI.dia==='manana'?'sel':''}" data-a="clDia" data-d="manana">Mañana</button><label class="cl-hora">a las <input name="hora" type="time" value="${esc(CLI._h)}" step="900" required></label></div>
+<h2>Tus datos</h2><label>Nombre<input name="nombre" autocomplete="given-name" value="${esc(y.nombre)}" required maxlength="40"></label><label>Celular (WhatsApp)<input name="tel" type="tel" inputmode="tel" autocomplete="tel" value="${esc(y.tel)}" placeholder="280 419-1295" required></label>
+<h2>¿Cómo pagás al retirar?</h2><div class="cl-chips">${[['efectivo','💵 Efectivo'],['transferencia','🏦 Transferencia'],['mp','📱 Mercado Pago'],['tarjeta','💳 Tarjeta']].map(([k,t])=>`<button type="button" class="${CLI.pago===k?'sel':''}" data-a="clPago" data-p="${k}">${t}</button>`).join('')}</div>
+<label>¿Algo más? (opcional)<input name="nota" maxlength="200" value="${esc(CLI.nota)}" placeholder="Ej: es para regalo"></label>
+<button class="primary cl-ok" ${CLI.enviando?'disabled':''}>${CLI.enviando?'Enviando…':`Confirmar pedido · ${fmt(tot)}`}</button>
+<p class="muted cl-alt">¿Preferís que te lo lleven? <a href="${esc(cliPeya())}" target="_blank" rel="noopener">Pedí por PedidosYa</a> · o <a href="${waURL(cliWaTxt())}" target="_blank" rel="noopener">mandalo por WhatsApp</a></p></form>`}
+function cliWaTxt(r){const y=CLI.yo,its=r?r.items:CLI.cart.map(l=>{const p=cliP(l.id);return p&&{cant:l.cant,nombre:p.nombre,precio:p.precio,mods:l.rec?Object.entries(l.rec).filter(([,c])=>c>0).map(([k,c])=>{const x=(p.gustos||[]).concat(p.bebidas||[]).find(x=>x.id===k);return c+' '+(x?x.nombre.replace(/\s*\(.*\)$/,''):'')}):[]}}).filter(Boolean);
+  const tot=r?r.total:cliTot();
+  return`¡Hola MÖR! ${r?`Hice el pedido *#${r.num}* en la app`:'Quiero hacer un pedido para retirar'} 🧁\n${r?`Retiro ${r.cuando}\n`:''}\n${its.map(i=>`• ${i.cant}× ${i.nombre}${i.mods&&i.mods.length?' ('+i.mods.join(', ')+')':''} — ${fmt(i.precio*i.cant)}`).join('\n')}\n\n*Total: ${fmt(tot)}*${y.nombre?`\nA nombre de: ${y.nombre}`:''}`}
+function cliListo(){const r=CLI.env;return`<div class="cl-listo card"><div class="cl-ok-ic" aria-hidden="true">✓</div><h1>¡Pedido #${r.num} recibido!</h1><p>Te lo dejamos listo para retirar <b>${esc(r.cuando)}</b> en ${esc(MORC.dir.split(',')[0])}.</p>
+<div class="cl-lns">${r.items.map(i=>`<div class="row"><span>${i.cant}× ${esc(i.nombre)}${i.mods&&i.mods.length?`<small class="muted">${esc(i.mods.join(', '))}</small>`:''}</span><b>${fmt(i.precio*i.cant)}</b></div>`).join('')}<div class="row big"><b>Total</b><b>${fmt(r.total)}</b></div></div>
+${r.pts?`<p class="cl-pts">⭐ Al retirar y pagar sumás <b>${r.pts} puntos</b>.</p>`:''}
+<a class="btn primary cl-ok" href="${waURL(cliWaTxt(r))}" target="_blank" rel="noopener">Avisar por WhatsApp</a><p class="muted" style="font-size:13px;margin:6px 0 0">Si cambiás algo o se te hace tarde, escribinos.</p>
+<button class="ghost" style="width:100%;margin-top:10px" data-a="clNuevo">Hacer otro pedido</button></div>`}
+function cliTortasV(){const T=cliTortas(),t=CLI.torta,y=CLI.yo,man=new Date(Date.now()+2*864e5);const fmin=fechaISO(new Date(Date.now()+864e5));
+  return`<div class="cl-intro"><h1>Tortas por encargo 🎂</h1><p class="muted">Para cumpleaños y festejos: elegí el sabor, contanos qué te imaginás y lo coordinamos por WhatsApp.</p><p class="cl-precio">Torta entera <b>${fmt(MORC.torta)}</b> <small class="muted">· si querés decoración especial te pasamos el precio</small></p></div>
+<h2 class="cat">1. Elegí el sabor</h2><div class="cl-tortas">${T.map(x=>`<button class="cl-torta${t===x.nombre?' sel':''}" data-a="clTorta" data-n="${esc(x.nombre)}" aria-pressed="${t===x.nombre}">${x.foto?`<img src="${esc(x.foto)}" alt="" loading="lazy">`:'<div class="ph">MÖR</div>'}<b>${esc(x.nombre)}</b>${x.desc?`<small class="muted">${esc(x.desc)}</small>`:''}</button>`).join('')}<button class="cl-torta${t==='Otro'?' sel':''}" data-a="clTorta" data-n="Otro"><div class="ph">?</div><b>Otra idea</b><small class="muted">Contanos qué querés</small></button></div>
+<h2 class="cat" id="cl-t2">2. Contanos los detalles</h2><form data-f="clTortaEnv" class="card cl-form">
+<label>Sabor<input name="sabor" value="${esc(t&&t!=='Otro'?t:'')}" placeholder="Elegí arriba o escribilo" required></label>
+<div class="cl-2"><label>¿Para qué día?<input name="fecha" type="date" min="${fmin}" value="${fechaISO(man)}" required></label><label>¿Para cuántas personas?<input name="personas" inputmode="numeric" placeholder="Ej: 15"></label></div>
+<label>Ocasión<select name="ocasion"><option>Cumpleaños</option><option>Aniversario</option><option>Baby shower</option><option>Bautismo / comunión</option><option>Egreso</option><option>Sin ocasión especial</option><option>Otra</option></select></label>
+<label>Texto en la torta (opcional)<input name="texto" maxlength="60" placeholder="Ej: Feliz cumple Sofi"></label>
+<label>Temática, colores o decoración (opcional)<textarea name="deco" rows="2" maxlength="300" placeholder="Ej: tonos pastel, con flores, temática de Frozen…"></textarea></label>
+<div class="cl-2"><label>Tu nombre<input name="nombre" value="${esc(y.nombre)}" required></label><label>Celular<input name="tel" type="tel" inputmode="tel" value="${esc(y.tel)}" required></label></div>
+<button class="primary cl-ok">${cliIco('wa')} Pedir presupuesto por WhatsApp</button><p class="muted" style="font-size:13px;margin:6px 0 0">Si tenés una foto de referencia, mandala en el mismo chat.</p></form>`}
+function cliPuntos(){const f=CLI.d.puntos,y=CLI.yo,P=CLI.pts;
+  if(!f.activo)return`<div class="cl-intro"><h1>Puntos MÖR ⭐</h1><p class="muted">Muy pronto vas a sumar puntos con cada compra para canjear por descuentos. ¡Seguinos en Instagram para enterarte!</p></div>`;
+  return`<div class="cl-intro"><h1>Puntos MÖR ⭐</h1><p class="muted">Con cada compra sumás <b>${f.porMil} puntos por cada ${fmt(1000)}</b>. Cada punto vale ${fmt(1)} de descuento y los usás desde los ${f.minimo} puntos.</p></div>
+<form data-f="clPts" class="card cl-form"><label>Tu celular<input name="tel" type="tel" inputmode="tel" value="${esc(y.tel)}" placeholder="280 419-1295" required></label><button class="primary">Ver mis puntos</button>${CLI.ptsErr?`<p class="badt">${esc(CLI.ptsErr)}</p>`:''}</form>
+${P?`<section class="card cl-saldo"><small class="muted">${P.nombre?esc(P.nombre)+', tenés':'Tenés'}</small><b>${P.puntos.toLocaleString('es-AR')} <span>puntos</span></b><small>${P.puntos>=f.minimo?`= ${fmt(P.puntos)} de descuento. Pedilo al pagar.`:`Te faltan ${f.minimo-P.puntos} para empezar a usarlos.`}</small>${P.pendientes?`<p class="chip warn" style="margin-top:8px">${P.pendientes} compra${P.pendientes>1?'s':''} de PedidosYa esperando aprobación</p>`:''}
+${P.movs.length?`<div class="cl-movs">${P.movs.map(m=>`<div class="row"><span>${new Date(m.ts).toLocaleDateString('es-AR')} · ${esc(m.motivo)}</span><b class="${m.n<0?'badt':'ok'}">${m.n>0?'+':''}${m.n}</b></div>`).join('')}</div>`:''}</section>`:''}
+<section class="card"><h2>¿Cómo sumo puntos?</h2><ol class="cl-como"><li><b>Pidiendo en esta app.</b> Se suman cuando retirás y pagás.</li><li><b>Comprando en el local.</b> Decí tu número de celular al pagar.</li><li><b>Por PedidosYa.</b> Cargá acá abajo tu número de pedido y lo sumamos cuando lo controlamos.</li></ol></section>
+<form data-f="clPeya" class="card cl-form"><h2>Sumar una compra de PedidosYa</h2>${CLI.peyaOk!=null?`<p class="ok">✓ ¡Listo! Lo revisamos y te sumamos ${CLI.peyaOk?'<b>'+CLI.peyaOk+' puntos</b>':'los puntos'}.</p>`:''}
+<div class="cl-2"><label>N.º de pedido<input name="ref" inputmode="numeric" placeholder="Lo ves en la app de PedidosYa" required></label><label>Total que pagaste<input name="monto" inputmode="numeric" placeholder="$" required></label></div>
+<div class="cl-2"><label>Tu nombre<input name="nombre" value="${esc(y.nombre)}" required></label><label>Celular<input name="tel" type="tel" inputmode="tel" value="${esc(y.tel)}" required></label></div><input name="web" tabindex="-1" autocomplete="off" class="cl-trampa" aria-hidden="true"><button class="primary">Sumar mis puntos</button></form>`}
+function cliLocal(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
+  return`<div class="cl-intro"><h1>MÖR · Pastelería y Miga</h1></div><section class="card cl-datos">
+<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MORC.dir)}" target="_blank" rel="noopener">${cliIco('pin')}<span><b>${esc(MORC.dir)}</b><small class="muted">Cómo llegar</small></span></a>
+<a href="${waURL('¡Hola MÖR! 👋')}" target="_blank" rel="noopener">${cliIco('wa')}<span><b>${MORC.waTxt}</b><small class="muted">WhatsApp: pedidos y consultas</small></span></a>
+<a href="https://instagram.com/${MORC.ig}" target="_blank" rel="noopener">${cliIco('ig')}<span><b>@${MORC.ig}</b><small class="muted">Instagram</small></span></a>
+<a href="${esc(cliPeya())}" target="_blank" rel="noopener">${cliIco('peya')}<span><b>PedidosYa</b><small class="muted">Te lo llevamos a tu casa</small></span></a>
+<a href="mailto:${MORC.mail}">${cliIco('mail')}<span><b>${MORC.mail}</b><small class="muted">Mail</small></span></a></section>
+${inst?'':`<section class="card"><h2>📲 Tené MÖR en tu celular</h2>${window.__instalar?'<p class="muted" style="margin-top:0">Instalala como app: queda en tu pantalla de inicio, sin ocupar lugar.</p><button class="primary" data-a="clInstalar">Instalar la app</button>':ios?'<p class="muted" style="margin-top:0">En Safari tocá <b>Compartir</b> (el cuadrado con la flecha) y después <b>Agregar a inicio</b>.</p>':'<p class="muted" style="margin-top:0">En el menú del navegador (⋮) tocá <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</p>'}</section>`}`}
+const AC={
+  clTab(b){CLI.tab=b.dataset.t;CLI.ver=false;CLI.env=null;render();scrollTo(0,0)},
+  clCat(b){CLI.cat=b.dataset.c;render()},
+  clReintentar(){CLI.err='';CLI.cargando=0;render()},
+  clMas(b){const p=cliP(b.dataset.id);if(!p)return;if(cliEn(p.id)>=p.quedan)return toast('No nos quedan más por hoy',1);const l=CLI.cart.find(x=>x.id===p.id&&!x.rec);if(l)l.cant++;else CLI.cart.push({id:p.id,cant:1});cliGuardar();render()},
+  clMenos(b){const i=CLI.cart.findIndex(x=>x.id===b.dataset.id&&!x.rec);if(i<0)return;if(--CLI.cart[i].cant<=0)CLI.cart.splice(i,1);cliGuardar();render()},
+  clLMas(b){const l=CLI.cart[+b.dataset.i],p=l&&cliP(l.id);if(!p)return;if(cliEn(p.id)>=p.quedan)return toast('No nos quedan más por hoy',1);l.cant++;cliGuardar();render()},
+  clLMenos(b){const i=+b.dataset.i;if(!CLI.cart[i])return;if(--CLI.cart[i].cant<=0)CLI.cart.splice(i,1);cliGuardar();render()},
+  clSurt(b){const p=cliP(b.dataset.id);if(p)cliSurtModal(p)},
+  clSPaso(b){const s=CLI.surt,p=s&&cliP(s.id);if(!p)return;const k=b.dataset.k,T=p.total,tot=Object.values(s.r).reduce((a,c)=>a+c,0),d=+b.dataset.d;
+    if(d>0&&tot>=T)return toast(`Ya elegiste ${T}. Sacá uno de otro gusto primero.`,1);s.r[k]=Math.max(0,s.r[k]+d);const el=document.querySelector(`[data-sv="${k}"]`);if(el)el.textContent=s.r[k];const n=Object.values(s.r).reduce((a,c)=>a+c,0),sm=document.getElementById('clsum');if(sm){sm.textContent=`${n} de ${T}`;sm.className='chip '+(n===T?'ok':'warn')}},
+  clSurtOk(){const s=CLI.surt,p=s&&cliP(s.id);if(!p)return closeModal();const n=Object.values(s.r).reduce((a,c)=>a+c,0);if(n!==p.total)return toast(`Tienen que ser ${p.total} en total (elegiste ${n})`,1);
+    const rec={};Object.entries(s.r).forEach(([k,c])=>{if(c)rec[k]=c});if(p.bebidas.length){const b=document.querySelector('[name=clbeb]:checked');if(!b)return toast('Elegí la bebida',1);rec[b.value]=1}
+    CLI.cart.push({id:p.id,cant:1,rec});cliGuardar();closeModal();render();toast('Agregado ✓')},
+  clVer(){CLI.ver=true;render();scrollTo(0,0)},
+  clVolver(){CLI.ver=false;render()},
+  clDia(b){cliForm();CLI.dia=b.dataset.d;CLI.hora=CLI.dia==='manana'?'10:00':'';render()},
+  clPago(b){CLI.pago=b.dataset.p;cliForm();render()},
+  clNuevo(){CLI.env=null;CLI.ver=false;CLI.tab='pedir';render();scrollTo(0,0)},
+  clTorta(b){CLI.torta=b.dataset.n;render();const e=document.getElementById('cl-t2');if(e)e.scrollIntoView({behavior:'smooth'})},
+  async clInstalar(){const e=window.__instalar;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}window.__instalar=null;render()}
+};
+/* lo escrito en el formulario no se pierde al tocar Hoy/Mañana o el medio de pago */
+function cliForm(){const f=document.querySelector('form[data-f=clEnviar]');if(!f)return;const d=Object.fromEntries(new FormData(f));CLI.yo.nombre=d.nombre||'';CLI.yo.tel=d.tel||'';CLI.nota=d.nota||'';if(d.hora&&CLI.dia==='hoy')CLI.hora=d.hora}
+const FC={
+  async clEnviar(d){if(CLI.enviando)return;const nombre=(d.nombre||'').trim(),tel=(d.tel||'').replace(/\D/g,'');
+    if(nombre.length<2)return toast('Escribí tu nombre',1);if(tel.length<8)return toast('Escribí tu celular con la característica',1);if(!d.hora)return toast('Elegí a qué hora pasás',1);
+    CLI.yo={nombre,tel:d.tel.trim()};CLI.nota=d.nota||'';CLI.hora=d.hora;cliGuardar();CLI.enviando=true;render();
+    try{const r=await fetch('/api/mor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'pedido',web:d.web||'',nombre,tel,dia:CLI.dia,hora:d.hora,pago:CLI.pago,nota:CLI.nota,lines:CLI.cart})}).then(r=>r.json());
+      CLI.enviando=false;if(!r.ok){render();return toast(r.error||'No se pudo enviar. Probá de nuevo.',1)}
+      CLI.env=Object.assign(r,{pts:cliPtsPor(r.total)});CLI.cart=[];CLI.nota='';CLI.hora='';cliGuardar();CLI.d=null;CLI.cargando=0;render();scrollTo(0,0)}
+    catch(e){CLI.enviando=false;render();toast('Sin conexión. Podés mandar el pedido por WhatsApp.',1)}},
+  clTortaEnv(d){const nombre=(d.nombre||'').trim();if(!(d.sabor||'').trim())return toast('Elegí o escribí el sabor',1);if(nombre.length<2||(d.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);
+    CLI.yo={nombre,tel:d.tel.trim()};cliGuardar();const f=new Date(d.fecha+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+    const t=`¡Hola MÖR! Quiero encargar una torta 🎂\n\n• Sabor: ${d.sabor.trim()}\n• Para el ${f}${d.personas?`\n• Para ${d.personas} personas`:''}\n• Ocasión: ${d.ocasion}${d.texto?`\n• Texto: "${d.texto.trim()}"`:''}${d.deco?`\n• Decoración: ${d.deco.trim()}`:''}\n\nA nombre de ${nombre} (${d.tel.trim()})`;
+    open(waURL(t),'_blank','noopener')},
+  async clPts(d){const tel=(d.tel||'').replace(/\D/g,'');if(tel.length<8)return toast('Escribí tu celular con la característica',1);CLI.yo.tel=d.tel.trim();cliGuardar();CLI.ptsErr='';
+    try{const r=await fetch('/api/mor?a=puntos&tel='+encodeURIComponent(tel),{cache:'no-store'}).then(r=>r.json());if(!r.ok){CLI.ptsErr=r.error||'No pudimos buscar tus puntos.';CLI.pts=null}else CLI.pts=r}catch(e){CLI.ptsErr='Sin conexión. Probá de nuevo.'}render()},
+  async clPeya(d){const nombre=(d.nombre||'').trim();if(nombre.length<2||(d.tel||'').replace(/\D/g,'').length<8)return toast('Completá tu nombre y celular',1);CLI.yo={nombre,tel:d.tel.trim()};cliGuardar();
+    try{const r=await fetch('/api/mor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'peya',web:d.web||'',nombre,tel:d.tel,ref:d.ref,monto:d.monto})}).then(r=>r.json());
+      if(!r.ok)return toast(r.error||'No se pudo anotar',1);CLI.peyaOk=r.puntos||0;CLI.pts=null;render()}catch(e){toast('Sin conexión. Probá de nuevo.',1)}}
+};
+document.addEventListener('input',e=>{if(!MOR_PUB||!e.target.matches||!e.target.matches('[data-clbusca]'))return;CLI.busca=e.target.value;const P=CLI.d.platos,q=norm(CLI.busca);const ver=P.filter(p=>(!CLI.cat||p.cat===CLI.cat)&&(!q||norm(p.nombre+' '+p.desc+' '+p.cat).includes(q)));const cats=[...new Set(P.map(p=>p.cat))];
+  const el=document.getElementById('cl-lista');if(el)el.innerHTML=cliListaHTML(CLI.cat||q?[[CLI.cat||'Resultados',ver]]:cats.map(c=>[c,ver.filter(p=>p.cat===c)]))});
 function vTomar(){return`<div class="ptitle"><div><h1>Tomar pedido</h1><small>Para el mozo desde el celular: ve el stock en vivo, elige la mesa y manda a cocina y barra.</small></div></div>${vCliente('mozo')}`}
 
 /* salón */
@@ -1834,6 +2002,9 @@ function vClientes(){
   const canjes=l.reduce((a,c)=>a+(c.movs||[]).filter(m=>m.n<0&&m.ts>=+mes&&/^Canje/.test(m.motivo)).reduce((x,m)=>x-m.n,0),0);
   const vuelven=l.filter(c=>(c.pedidos||0)>=2).sort((a,b)=>(b.pedidos||0)-(a.pedidos||0)).slice(0,5);
   return`<div class="ptitle"><div><h1>Clientes</h1><small>Se arma solo con cada pedido por WhatsApp y con cada cobro donde cargás el teléfono: nombre, dirección, qué pide, cuánto gastó y sus puntos.</small></div>${dueno?'<div class="btns" style="margin:0"><button class="ghost" data-a="impAbrir" data-t="clientes">Importar Excel</button></div>':''}</div>
+${MOR&&dueno?`<section class="card"><h2>📱 App de clientes</h2><p class="muted" style="margin-top:0;font-size:14px">Tus clientes piden para retirar, encargan tortas, ven sus puntos y tienen tu WhatsApp, PedidosYa e Instagram. Los pedidos te aparecen en <b>Vender</b> y en <b>Caja</b>. Compartí el link o imprimí el QR para el mostrador.</p>
+<div class="row" style="flex-wrap:wrap;gap:10px;align-items:flex-start"><div class="qr" style="margin:0"><div class="qrc" id="qrcli"></div></div><div style="flex:1;min-width:220px"><p style="margin:0 0 8px"><b>ta-ca.com.ar/mor/clientes</b></p><div class="btns" style="margin:0 0 12px"><a class="btn" href="/mor/clientes" target="_blank" rel="noopener">Abrir</a><button data-a="cliCopiar">Copiar link</button></div>
+<form data-f="morInfo" class="inline"><label>Link de tu local en PedidosYa<input name="peya" value="${esc((S.morInfo||{}).peya||'')}" placeholder="https://www.pedidosya.com.ar/restaurantes/…"></label><button>Guardar</button></form><small class="muted">En la app de PedidosYa abrí tu local, tocá Compartir y pegá el link acá.</small></div></div></section>`:''}
 ${dueno?`<section class="card"><h2>⭐ Sistema de puntos ${f.activo?'<span class="chip ok">activo</span>':'<span class="chip">apagado</span>'}</h2>
 <p class="muted" style="margin-top:0;font-size:14px">Tus clientes suman puntos con cada compra y los usan como descuento en el próximo pedido: así vuelven. 1 punto = ${fmt(1)}.</p>
 <form data-f="fidGuardar" class="inline"><label style="max-width:150px">Encendido<select name="activo"><option value="1" ${f.activo?'selected':''}>Sí</option><option value="0" ${!f.activo?'selected':''}>No</option></select></label>
@@ -2068,14 +2239,14 @@ const V={vender:vVender,metas:vMetas,reservas:vReservas,cierre:vCierre,salon:vSa
 
 function render(){
   const app=$('#app');document.body.classList.remove('con-bnav');render2();const tf=document.getElementById('temaflot');if(tf)tf.remove();
-  if(!pantallaMode&&!clienteMode&&!app.querySelector('header.top')){const d=document.createElement('div');d.id='temaflot';d.innerHTML=botonTema(1);document.body.appendChild(d)}
+  if(!pantallaMode&&!clienteMode&&!MOR_PUB&&!app.querySelector('header.top')){const d=document.createElement('div');d.id='temaflot';d.innerHTML=botonTema(1);document.body.appendChild(d)}
   avisosStock();aplicarBusqueda();engancharRueda();
   if(document.getElementById('qrfijo')&&MPC&&MPC.qr&&MPC.qr.estatico)dibujarQR('qrfijo',MPC.qr.estatico,140);
   if(!PUSH.intentado&&rol&&enNube()&&LID){PUSH.intentado=true;setTimeout(()=>pushActivar(true),3000)}
 }
 function render2(){
   const app=$('#app');
-  if(MOR_PUB){app.innerHTML=vCatPub();return}
+  if(MOR_PUB){app.innerHTML=vAppCli();document.body.classList.add('cl-body');return}
   if(pantallaMode&&(modoDemo()||SY.base)){app.innerHTML=vPantalla();return}
   if(!cloudClient()&&(!S.reservas||!S.turnos||!S.equipo))completar(S);
   if(clienteMode){if(cloudClient()&&!cartaOk){app.innerHTML=`<div class="login"><div class="card"><div class="lhead">${LOGO}<p class="tagline">${cartaError?esc(cartaError):'Cargando la carta…'}</p></div></div></div>`;return}app.innerHTML=vCliente('cliente');return}
@@ -2096,6 +2267,7 @@ function render2(){
   const tabs=ROLES[rol].tabs;if(!tabs.includes(tab))tab=tabs[0];
   const nueva=TAB_ANT!==tab;TAB_ANT=tab;
   app.innerHTML=header()+`<main class="${nueva?'entra':''}">${V[tab]()}</main>`;document.body.classList.add('con-bnav');
+  if(tab==='clientes'&&MOR&&window.QRCode&&document.getElementById('qrcli'))dibujarQR('qrcli',location.origin+'/mor/clientes',150);
   if(tab==='mesas')document.querySelectorAll('[data-qr]').forEach(el=>{
     if(window.QRCode){try{new QRCode(el,{text:el.dataset.qr,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){el.textContent='QR no disponible'}}else el.textContent='QR no disponible sin conexión';
   });
@@ -2131,6 +2303,11 @@ function carritoModal(){
 
 /* ---------- acciones ---------- */
 const A={
+  cliCopiar(){const u=location.origin+'/mor/clientes';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiado ✓')).catch(()=>toast(u))},
+  peyaPts(b){const L=S.ptsSolic||[],x=L.find(y=>y.id===b.dataset.id);if(!x)return;
+    if(b.dataset.ok){if(!fid().activo)return toast('Primero prendé el sistema de puntos en Clientes',1);const n=ptsPor(x.monto);moverPuntos(x.tel,n,'Compra PedidosYa '+x.ref,'peya:'+x.ref);const c=S.clientes[x.tel];if(c){if(!c.nombre)c.nombre=x.nombre;c.pedidos=(c.pedidos||0)+1;c.gastado=(c.gastado||0)+x.monto;c.ult=Date.now()}audit('Puntos de PedidosYa',`${x.nombre}: +${n} · pedido ${x.ref} · ${fmt(x.monto)}`,x.monto);toast(`Sumados ${n} puntos a ${x.nombre} ✓`)}
+    else audit('Puntos de PedidosYa',`Rechazado · ${x.nombre} · pedido ${x.ref} · ${fmt(x.monto)}`);
+    S.ptsSolic=L.filter(y=>y!==x);save();render()},
   closeOv(b,e){if(e.target===b)closeModal()},
   close(){closeModal()},
   tab(b){const t=b.dataset.t;if(t!==tab){TABH.push(tab);if(TABH.length>20)TABH.shift()}tab=t;MAS=false;render();scrollTo(0,0)},
@@ -2468,6 +2645,7 @@ ${(d.egresos||[]).length?`<h3 style="margin:14px 0 6px">Gastos</h3>${d.egresos.m
   resetOk(){S=seed();try{demoVentas()}catch(e){}S.demoLista=true;save();closeModal();render();toast('Demo reiniciada con pedidos de ejemplo')}
 };
 const F={
+  morInfo(d){const u=String(d.peya||'').trim();if(u&&!/^https:\/\/([a-z0-9-]+\.)*pedidosya\.com(\.ar)?\//i.test(u)&&!/^https:\/\/(pedidosya\.)?page\.link\//i.test(u))return toast('Pegá el link que te da PedidosYa (empieza con https://…pedidosya…)',1);S.morInfo=Object.assign({},S.morInfo,{peya:u});audit('App de clientes','Link de PedidosYa: '+(u||'(sin link)'));save();render();toast('Guardado ✓')},
   async admWaba(d,f){const btn=f.querySelector('button.primary');btn.disabled=true;btn.textContent='Consultando a Meta…';
     try{const r=await NB.waSuscribir(d.waba.trim());const L=ADM.lista||[];
       document.getElementById('wabaRes').innerHTML=`<p style="margin:12px 0 6px"><span class="chip ok">Suscripta ✓</span> Apps que reciben sus mensajes: ${r.apps.map(esc).join(', ')||'—'}</p>`+
@@ -3048,6 +3226,7 @@ const QR_ACC={
 };
 Object.assign(A,QR_ACC);
 
+Object.assign(A,AC);Object.assign(F,FC);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b,e)});
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f||!F[f])return;e.preventDefault();F[f](Object.fromEntries(new FormData(e.target)),e.target)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.buscar&&innerWidth<=860)setTimeout(()=>{try{t.scrollIntoView({block:'start',behavior:'smooth'})}catch(_){}},250)});
