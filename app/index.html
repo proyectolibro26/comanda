@@ -766,9 +766,17 @@ async function cargarCarta(){
   try{const r=await NB.carta(CLID,clienteMode);
     if(!r){cartaError='No encontramos este local. Pedile ayuda al mozo.';cartaOk=false;return renderSafe()}
     if(r.pausado){cartaError='Este local no está tomando pedidos por QR en este momento. Pedile la carta al mozo.';cartaOk=false;return renderSafe()}
-    S={negocio:r.negocio,mesas:r.mesas,qrmesa:!!r.qrmesa,platos:r.platos||[],insumos:r.insumos||[],pedidos:r.pedidos||[],llamados:r.llamados||[],envio:0};cartaOk=true;cartaError='';renderSafe()}
+    S={negocio:r.negocio,mesas:r.mesas,qrmesa:!!r.qrmesa,platos:r.platos||[],insumos:r.insumos||[],pedidos:r.pedidos||[],llamados:r.llamados||[],envio:0,ofertas:CLOF.ofertas};cartaOk=true;cartaError='';renderSafe();cargarOfertasCli()}
   catch(e){if(!cartaOk){cartaError='Sin conexión. Revisá internet y volvé a escanear.';renderSafe()}}
 }
+/* ofertas del día y puntos en la carta del cliente (vía /api/mor, solo lectura) */
+const CLOF={ofertas:[],fid:false,t:0,pts:null,cargando:false};
+async function cargarOfertasCli(){if(Date.now()-CLOF.t<60000)return;CLOF.t=Date.now();
+  try{const r=await fetch('/api/mor?a=ofertas&local='+encodeURIComponent(CLID)).then(x=>x.json());if(r&&r.ok){CLOF.ofertas=r.ofertas||[];CLOF.fid=!!r.fidelidad;S.ofertas=CLOF.ofertas;renderSafe()}}catch(e){}}
+function cliPuntosHTML(){if(!CLOF.fid)return'';const r=CLOF.pts;
+  return`<section class="card" style="margin-top:18px"><h2 style="margin-top:0">⭐ Mis puntos</h2><p class="muted" style="margin-top:0">Sumás puntos cada vez que pagás y das tu celular en la caja.</p>
+<form data-f="cliPuntos" class="inline"><label>Tu celular<input name="tel" inputmode="tel" autocomplete="tel" placeholder="341 555 1234" required></label><button ${CLOF.cargando?'disabled':''}>${CLOF.cargando?'Buscando…':'Ver mis puntos'}</button></form>
+${r?(r.error?`<p class="bad">${esc(r.error)}</p>`:`<p style="font-size:18px;margin-bottom:0">${r.nombre?'Hola '+esc(r.nombre)+', tenés':'Tenés'} <b>${r.puntos}</b> punto${r.puntos===1?'':'s'}.</p>${r.minimo?`<small class="muted">Se pueden usar desde ${r.minimo} puntos. Pedilo al pagar.</small>`:''}`):''}</section>`}
 async function accionCliente(tipo,ok){
   try{const r=await NB.cliente(CLID,tipo,C.mesa);if(!r||!r.ok)return toast((r&&r.error)||'No se pudo',1);NB.avisar();toast(ok);await cargarCarta()}
   catch(e){toast('Sin conexión, probá de nuevo',1)}
@@ -1395,11 +1403,13 @@ ${mozo?'':`<div class="cli-acts">${llamo?'<button disabled>🙋 Ya avisamos al m
 ${mis.length?`<div class="card mis"><h3>${mozo?'Pedidos de la mesa':'Tus pedidos'}</h3>${mis.map(p=>`<div class="row"><span>#${p.num} · ${p.items.map(itemTxt).join(', ')}</span><span class="chip st-${p.estado}">${ESTADO[p.estado]}</span></div>`).join('')}
 <div class="row"><b>Total de la mesa</b><b>${fmt(totMesa)}</b></div>
 ${mozo?'':`<div class="btns">${mis.some(p=>p.pideCuenta)?'<span class="chip ok">Cuenta pedida ✓ — ya viene el mozo</span>':'<button data-a="pedirCuenta">🧾 Pedir la cuenta</button>'}<button class="mp" data-a="pagarMesa">Pagar con Mercado Pago</button></div>`}</div>`:''}
+${(()=>{const of=ps.filter(p=>ofertaHoy(p));return of.length?`<div class="card ofstrip"><b>🏷 Ofertas de hoy</b>${of.map(p=>`<span class="chip ofc">${esc(p.nombre)} ${fmt(precioHoy(p))} <s>${fmt(p.precio)}</s></span>`).join('')}</div>`:''})()}
 ${cats.map(cat=>`<h2 class="cat">${esc(cat)}</h2>`+ps.filter(p=>p.cat===cat).map(p=>{const d=disp(p),c=enCarro(p.id);
-  return`<div class="dish ${d<=0?'off':''} ${p.foto?'con-foto':''}">${p.foto?`<button class="dish-foto" data-a="verFoto" data-id="${p.id}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async"></button>`:''}<div class="dish-t"><b>${esc(p.nombre)}</b><small>${esc(p.desc)}${p.mods.length?' · se puede personalizar':''}</small><span class="price">${fmt(p.precio)}</span>
+  return`<div class="dish ${d<=0?'off':''} ${p.foto?'con-foto':''}">${p.foto?`<button class="dish-foto" data-a="verFoto" data-id="${p.id}" aria-label="Ver foto de ${esc(p.nombre)}"><img src="${esc(p.foto)}" alt="" loading="lazy" decoding="async"></button>`:''}<div class="dish-t"><b>${esc(p.nombre)}</b><small>${esc(p.desc)}${p.mods.length?' · se puede personalizar':''}</small><span class="price">${ofertaHoy(p)?`<s class="muted" style="font-weight:400">${fmt(p.precio)}</s> ${fmt(precioHoy(p))} <span class="chip ofc">Oferta de hoy</span>`:fmt(p.precio)}</span>
 ${mozo&&d>0?` <span class="chip ${d<10?'warn':'ok'}">quedan ${d}</span>`:''}${!mozo&&d>0&&d<=3?' <span class="chip warn">¡Últimas!</span>':''}</div>
 <div class="qty">${d<=0?'<span class="chip bad">Agotado</span>':`${c?`<button data-a="menos" data-id="${p.id}">−</button><b>${c}</b>`:''}<button data-a="mas" data-id="${p.id}">+</button>`}</div></div>`}).join('')).join('')}
 ${n?`<div class="cartbar"><span>${n} ${n>1?'ítems':'ítem'} · <b>${fmt(tot)}</b></span><button class="primary" data-a="verCarrito">${mozo?'Revisar y enviar':'Enviar pedido'} →</button></div>`:''}
+${cloudClient()?cliPuntosHTML():''}
 ${full?`<p class="staff">Pedidos con ${LOGO} · <a href="#" data-a="salirCliente">Acceso del personal</a></p>`:''}
 </div>`;
 }
@@ -1456,7 +1466,7 @@ ${ps.length?`<section class="card bandeja"><h2>⭐ Puntos de PedidosYa para revi
 /* ofertas del día: precio especial de un producto por un día. Se ve en Vender y en la app de clientes, y se cobra solo. */
 const ofManana=()=>fechaISO(new Date(Date.now()+864e5));
 function ofertasVig(){const h=fechaISO();return(S.ofertas||[]).filter(o=>o.dia>=h&&plato(o.platoId)).sort((a,b)=>a.dia.localeCompare(b.dia))}
-function ofertasStrip(){if(!MOR)return'';const L=ofertasVig().filter(o=>o.dia===fechaISO());if(!L.length)return'';
+function ofertasStrip(){const L=ofertasVig().filter(o=>o.dia===fechaISO());if(!L.length)return'';
   return`<div class="card ofstrip"><b>🏷 Ofertas de hoy</b>${L.map(o=>{const p=plato(o.platoId);return`<span class="chip ofc">${esc(p.nombre)} ${fmt(+o.precio)} <s>${fmt(p.precio)}</s></span>`}).join('')}<button class="link" data-a="ofertas">Cambiar</button></div>`}
 function ofertasModal(){const L=ofertasVig(),ps=activos(),h=fechaISO();
   modal(`<h2>🏷 Ofertas del día</h2><p class="muted" style="margin-top:0">El producto se vende a ese precio solo ese día: en Vender, en la caja y en la app de clientes, donde aparece arriba de todo. Al otro día vuelve solo a su precio.</p>
@@ -1465,7 +1475,7 @@ ${L.length?`<div style="display:grid;gap:6px;margin-bottom:12px">${L.map(o=>{con
 <label>Producto<select name="platoId" id="of-plato" required><option value="">Elegí…</option>${ps.map(p=>`<option value="${p.id}" data-precio="${p.precio}">${esc(p.nombre)} · ${fmt(p.precio)}</option>`).join('')}</select></label>
 <div class="btns" style="margin:0">${[10,20,30,50].map(n=>`<button type="button" class="small" data-a="ofertaPct" data-n="${n}">−${n}%</button>`).join('')}</div>
 <div class="row" style="gap:10px"><label style="flex:1">Precio de oferta<input name="precio" id="of-precio" inputmode="numeric" required placeholder="$"></label><label style="flex:1">¿Para cuándo?<select name="dia"><option value="${h}">Hoy</option><option value="${ofManana()}">Mañana</option></select></label></div>
-<label>Texto corto (opcional)<input name="nota" maxlength="40" placeholder="Ej: ¡recién horneados!"></label>
+<label>Texto corto (opcional)<input name="nota" maxlength="40" placeholder="${MOR?'Ej: ¡recién horneados!':'Ej: ¡solo hoy!'}"></label>
 <div class="btns"><button type="button" class="ghost" data-a="close">Cerrar</button><button class="primary">Agregar oferta</button></div></form>`)}
 function vVender(){
   const ps=activos(),cats=[...new Set(ps.map(p=>p.cat))];if(VCAT&&!cats.includes(VCAT))VCAT='';
@@ -1473,7 +1483,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${MOR?'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>':''}${MOR||activos().some(stockDe)?'<button class="ghost" data-a="produccion">+ Producción del día</button>':''}</div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>'}${MOR||activos().some(stockDe)?'<button class="ghost" data-a="produccion">+ Producción del día</button>':''}</div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
 ${bandejaApp()}${ofertasStrip()}
 <div class="vend"><div>
@@ -2890,6 +2900,7 @@ const F={
     const x=lineInfo({...l,pm:undefined});if(v===x.lista){delete l.pm;delete l.pmMotivo}else{l.pm=v;l.pmMotivo=String(d.motivo||'').trim().slice(0,80)}
     /* una línea con precio propio no se junta con otras del mismo producto al tocar el producto de nuevo */
     closeModal();render()},
+  async cliPuntos(d){CLOF.cargando=true;render();try{CLOF.pts=await fetch('/api/mor?a=puntos&local='+encodeURIComponent(CLID)+'&tel='+encodeURIComponent(d.tel)).then(x=>x.json())}catch(e){CLOF.pts={error:'Sin conexión. Probá de nuevo.'}}CLOF.cargando=false;render()},
   produccionOk(d){let n=0;const det=[];for(const [k,v] of Object.entries(d)){const q=Math.floor(+v||0);const i=insumo(k);if(i&&q>0){i.stock=r3(i.stock+q);n+=q;det.push(`${q} ${i.nombre}`)}}
     closeModal();if(!n)return;audit('Producción',det.join(', '));save();render();toast(`Sumaste ${n} unidades al stock ✓`)},
   abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de caja',yo(),m);closeModal();save();render();toast('Caja abierta ✓')},

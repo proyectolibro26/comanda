@@ -1,6 +1,8 @@
 // /api/mor — app de clientes de MÖR (sin cuenta, desde el celular del cliente).
 //   GET  ?a=carta              productos visibles con foto, precio y si quedan (sin recetas ni costos)
 //   GET  ?a=puntos&tel=...     puntos del cliente (solo el nombre de pila y el saldo)
+//   GET  ?a=ofertas            ofertas de hoy y si el local tiene puntos
+//   Con &local=<id> sirve también para otros locales de ta-ca, solo para puntos y ofertas.
 //   POST {a:'pedido', ...}     pedido para retirar en el local: entra a la caja como "para llevar", descuenta stock
 //   POST {a:'peya', ...}       pedido de puntos por una compra en PedidosYa: queda para que el local lo apruebe
 // El celular del cliente nunca recibe la caja, los costos ni los datos de otros clientes.
@@ -19,9 +21,9 @@ async function leer() {
   return l || null;
 }
 // para mirar (carta y puntos) se traen solo las partes que hacen falta, no toda la historia del local
-const PARTES = { carta: ['platos', 'insumos', 'ofertas', 'fidelidad', 'morInfo', 'negocio'], puntos: ['clientes', 'ptsSolic', 'fidelidad'] };
-async function leerPartes(ks) {
-  const [l] = await sbSelect(`taca_locales?select=${ks.map(k => `${k}:data->${k}`).join(',')}&id=eq.${LOCAL}`);
+const PARTES = { carta: ['platos', 'insumos', 'ofertas', 'fidelidad', 'morInfo', 'negocio'], puntos: ['clientes', 'ptsSolic', 'fidelidad'], ofertas: ['ofertas', 'platos', 'fidelidad'] };
+async function leerPartes(ks, id) {
+  const [l] = await sbSelect(`taca_locales?select=${ks.map(k => `${k}:data->${k}`).join(',')}&id=eq.${encodeURIComponent(id || LOCAL)}`);
   if (!l) return null;
   const data = {}; ks.forEach(k => { if (l[k] != null) data[k] = l[k]; });
   return { data };
@@ -180,12 +182,20 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const q = req.query || {};
       if (!PARTES[q.a]) return res.status(400).json({ error: 'Acción desconocida' });
-      const l = await leerPartes(PARTES[q.a]);
+      // otros locales de ta-ca (app de clientes por QR): solo se pueden mirar los puntos y las ofertas del día
+      const otro = q.local && q.local !== LOCAL;
+      if (otro && (!/^[a-z0-9-]{3,60}$/.test(String(q.local)) || !['puntos', 'ofertas'].includes(q.a))) return res.status(400).json({ error: 'Acción desconocida' });
+      const l = await leerPartes(PARTES[q.a], otro ? String(q.local) : LOCAL);
       if (!l) return res.status(404).json({ error: 'Local no encontrado' });
       const S = l.data || {};
       // la carta se guarda unos segundos en el servidor de Vercel: los clientes la reciben al instante
       if (q.a === 'carta') { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=300'); return res.status(200).json(carta(S)); }
       if (q.a === 'puntos') { const r = puntos(S, q.tel); return res.status(r.error ? 400 : 200).json(r); }
+      if (q.a === 'ofertas') {
+        const h = new Date().toLocaleDateString('sv-SE'), ids = new Set((S.platos || []).filter(p => p.activo !== false).map(p => p.id));
+        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=120');
+        return res.status(200).json({ ok: true, fidelidad: !!fid(S).activo, ofertas: (S.ofertas || []).filter(o => o.dia === h && +o.precio > 0 && ids.has(o.platoId)).map(o => ({ platoId: o.platoId, precio: +o.precio, nota: limpio(o.nota, 60), dia: o.dia })) });
+      }
       return res.status(400).json({ error: 'Acción desconocida' });
     }
     if (req.method !== 'POST') return res.status(405).end();
