@@ -555,7 +555,8 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 const K='comanda-demo-v2';
 const MOR=document.documentElement.dataset.marca==='mor',MOR_ID='mor-pasteleria';
 /* MÖR vende por PedidosYa: esos cobros no entran a la caja, PedidosYa los liquida a los 7 días */
-if(MOR)MEDIO.pedidosya='🛵 PedidosYa (cobra a 7 días)';
+MEDIO.pedidosya=MOR?'🛵 PedidosYa (cobra a 7 días)':'🛵 App de delivery';
+const PYN=MOR?'PedidosYa':'la app de delivery',VERPEYA=()=>MOR||peyaPend().length>0;
 const DEEG={caja:'💵 Efectivo de la caja de hoy',guardado:'👛 Efectivo aparte / billetera',transferencia:'🔁 Transferencia',mp:'📱 Mercado Pago',tarjeta:'💳 Tarjeta'};
 const egDe=e=>DEEG[e.de]?e.de:(MOR?'guardado':'caja'),egCaja=e=>egDe(e)==='caja';
 const DIA7=7*864e5;
@@ -564,8 +565,8 @@ const mediosCero=()=>Object.fromEntries(Object.keys(MEDIO).map(k=>[k,0]));
 const MOR_PUB=MOR&&/^\/mor\/(carta|clientes)\/?$/.test(location.pathname);
 const LOGO=MOR?'<img class="mor-img" src="/mor/logo.png" alt="MÖR Pastelería y Miga" width="402" height="301">':'<span class="tc" role="img" aria-label="ta-ca">ta<i></i>ca</span>';
 const ROLES={
-  dueno:{pin:'1234',nombre:'Dueño',tabs:['cierre','salon','caja','tomar','cocina','reservas','stock','carta','clientes','whatsapp','mesas','menu']},
-  cajera:{pin:'0000',nombre:'Cajera',tabs:['salon','caja','tomar','cocina','reservas','whatsapp']},
+  dueno:{pin:'1234',nombre:'Dueño',tabs:['cierre','metas','salon','caja','vender','tomar','cocina','reservas','stock','carta','clientes','whatsapp','mesas','menu']},
+  cajera:{pin:'0000',nombre:'Cajera',tabs:['salon','caja','vender','tomar','cocina','reservas','whatsapp']},
   mozo:{pin:'2222',nombre:'Mozo',tabs:['salon','tomar','cocina','reservas']},
   cocina:{pin:'1111',nombre:'Cocina',tabs:['cocina','stock']}
 };
@@ -1360,7 +1361,7 @@ function badge(t){
 }
 function botonTema(f){const o=document.documentElement.dataset.tema!=='claro';return`<button class="tema${f?' tema-flot':''}" data-a="tema" title="${o?'Pasar a modo claro':'Pasar a modo oscuro'}" aria-label="${o?'Pasar a modo claro':'Pasar a modo oscuro'}">${o?ico('sol'):ico('luna')}</button>`}
 const CORTO={vender:'Vender',metas:'Metas',salon:'Salón',caja:'Caja',tomar:'Pedido',cocina:'Cocina',cierre:'Cierre',reservas:'Reservas',stock:'Stock',carta:'Carta',clientes:'Clientes',whatsapp:'WhatsApp',mesas:'Ajustes',menu:'Vista'};
-const PRIORIDAD=['vender','metas','salon','caja','tomar','cocina','cierre','stock','reservas','carta','clientes','whatsapp','mesas','menu'];
+const PRIORIDAD=MOR?['vender','metas','salon','caja','tomar','cocina','cierre','stock','reservas','carta','clientes','whatsapp','mesas','menu']:['salon','caja','tomar','cocina','vender','cierre','metas','stock','reservas','carta','clientes','whatsapp','mesas','menu'];
 let MAS=false,TAB_ANT=null;
 const icoTab=t=>ico(t);
 function tabsAbajo(){const ts=ROLES[rol].tabs;return PRIORIDAD.filter(t=>ts.includes(t)).slice(0,4)}
@@ -1472,7 +1473,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${MOR?'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>':''}<button class="ghost" data-a="produccion">+ Producción del día</button></div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${MOR?'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>':''}${MOR||activos().some(stockDe)?'<button class="ghost" data-a="produccion">+ Producción del día</button>':''}</div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
 ${bandejaApp()}${ofertasStrip()}
 <div class="vend"><div>
@@ -1495,7 +1496,7 @@ function metasDatos(){const M=S.metas;if(!M)return null;
   const quedan=antes?(M.diasTrabajo||26):enMes?Math.max(1,Math.round((dm-hoyD.getDate()+1)*(M.diasTrabajo||26)/dm)):0;
   return{ventas:delMes,quedan,dm}}
 function vMetas(){const M=S.metas;
-  if(!M)return`<div class="ptitle"><div><h1>Metas y gastos del mes</h1></div></div><div class="card"><p>Todavía no hay gastos cargados.</p><button class="primary" data-a="mgNuevoMes">Empezar el mes</button></div>`;
+  if(!M)return`<div class="ptitle"><div><h1>Metas y gastos del mes</h1></div></div><div class="card"><p style="margin-top:0">Cargá los gastos fijos del mes (alquiler, sueldos, luz, proveedores…) y te mostramos cuánto tenés que vender por día para cubrirlos y cuánto falta.</p><p class="muted">También podés llevar listas de gastos personales. Solo lo ven los dueños.</p><button class="primary" data-a="mgNuevoMes">Empezar el mes</button></div>`;
   const D=metasDatos(),L=M.gastos.filter(g=>g.grupo===MG_TAB),tot=L.reduce((a,g)=>a+g.monto,0),pag=L.reduce((a,g)=>a+Math.min(g.pagado||0,g.monto),0);
   const pagT=M.gastos.reduce((a,g)=>a+Math.min(g.pagado||0,g.monto),0),totT=M.gastos.reduce((a,g)=>a+g.monto,0),pctP=totT?Math.min(100,pagT/totT*100):0;
   const totLocal=M.gastos.filter(g=>g.grupo==='local').reduce((a,g)=>a+g.monto,0),pct=totLocal?Math.min(100,D.ventas/totLocal*100):0,falta=Math.max(0,totLocal-D.ventas);
@@ -1824,8 +1825,8 @@ const PLEG={};const abierto=(k,def)=>k in PLEG?PLEG[k]:def;const flecha=a=>`<spa
 function porDia(cobs){const m=new Map();cobs.forEach(x=>{const k=diaDe(x.ts);if(!m.has(k))m.set(k,{key:k,ts:x.ts,label:etiquetaDia(x.ts),cobs:[],n:0,total:0});
   const d=m.get(k);d.cobs.push(x);if(!x.anulado){d.n++;d.total+=x.total||0}});return[...m.values()]}
 function vendidoHoy(){return S.cobros.filter(c=>!c.anulado&&diaDe(c.ts)===diaDe(Date.now())).reduce((a,c)=>a+(c.total||0),0)}
-function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k),py=MOR?peyaPend():[];
-  return`<div class="kpis dias"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${MOR?`<div class="kpi acc"><small>🛵 PedidosYa a cobrar</small><b>${fmt(py.reduce((a,x)=>a+x.monto,0))}</b><small>${(()=>{const v=py.filter(x=>x.ts+DIA7<=Date.now()).length,f=py.find(x=>x.ts+DIA7>Date.now());return !py.length?'nada pendiente':v?`${v} ya ${v>1?'deberían':'debería'} haber entrado`:'próximo: '+fechaCorta(f.ts+DIA7)})()}</small></div>`:''}${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
+function kpisVentas(dias){const k=diaDe(Date.now()),h=dias.find(d=>d.key===k)||{n:0,total:0},prev=dias.filter(d=>d.key!==k),py=VERPEYA()?peyaPend():[];
+  return`<div class="kpis dias"><div class="kpi hi"><small>Vendido hoy</small><b>${fmt(h.total)}</b><small>${h.n} ${h.n===1?'venta':'ventas'}</small></div>${py.length||MOR?`<div class="kpi acc"><small>🛵 ${MOR?'PedidosYa':'Delivery'} a cobrar</small><b>${fmt(py.reduce((a,x)=>a+x.monto,0))}</b><small>${(()=>{const v=py.filter(x=>x.ts+DIA7<=Date.now()).length,f=py.find(x=>x.ts+DIA7>Date.now());return !py.length?'nada pendiente':v?`${v} ya ${v>1?'deberían':'debería'} haber entrado`:'próximo: '+fechaCorta(f.ts+DIA7)})()}</small></div>`:''}${prev.map(d=>`<div class="kpi"><small>${esc(d.label)}</small><b>${fmt(d.total)}</b><small>${d.n} ${d.n===1?'venta':'ventas'}</small></div>`).join('')}</div>`}
 /* ventas de días ya cerrados: se traen del historial para seguir viéndolas en Caja */
 const CAJAH={datos:null,cargando:false,t:0,peds:{}};
 let COBS_VIS=[];
@@ -1846,7 +1847,7 @@ function vCaja(){
   return`<div class="ptitle"><div><h1>Caja</h1><small>Cada pedido ya entra registrado como venta. Acá se cobra: descuento, propina y pago dividido en varios medios.</small></div></div>
 ${barraCaja()}
 ${dueno?kpisVentas(dias):''}
-<div class="caja-salto" role="navigation" aria-label="Ir a">${[['c-porcobrar','Por cobrar'+(g.length?` (${g.length})`:'')],['c-cobrados','Cobrados'],...(dueno?[['c-cajon','💵 Cajón']]:[]),['c-egresos','💸 Egresos'],...(dueno&&MOR?[['c-peya','🛵 PedidosYa']]:[]),['c-turno','🕐 Turno de caja']].map(([i,t])=>`<button class="chip" data-a="saltar" data-id="${i}">${t}</button>`).join('')}</div>
+<div class="caja-salto" role="navigation" aria-label="Ir a">${[['c-porcobrar','Por cobrar'+(g.length?` (${g.length})`:'')],['c-cobrados','Cobrados'],...(dueno?[['c-cajon','💵 Cajón']]:[]),['c-egresos','💸 Egresos'],...(dueno&&VERPEYA()?[['c-peya','🛵 '+(MOR?'PedidosYa':'Delivery')]]:[]),['c-turno','🕐 Turno de caja']].map(([i,t])=>`<button class="chip" data-a="saltar" data-id="${i}">${t}</button>`).join('')}</div>
 <div class="grid2 caja-cols"><div>
 <section class="card" id="c-porcobrar"><h2>Por cobrar</h2>${g.length?g.map(x=>`<div class="grp ${x.cuenta?'alerta':''}"><div class="row"><b>${esc(x.nombre)}</b><span>${x.cuenta?'<span class="chip warn">Pidió la cuenta</span> ':''}${x.medioDecl?`<span class="chip">Paga con ${MEDIO[x.medioDecl]}</span> `:''}<b>${fmt(x.total)}</b></span></div>
 <small>${x.peds.map(p=>`#${p.num}: ${p.items.map(itemTxt).join(', ')}${p.envio?' + envío':''}`).join(' · ')}</small>
@@ -1865,7 +1866,7 @@ ${formArqueo()}
 ${c.egOtros?(()=>{const o=S.egresos.filter(e=>!egCaja(e)),a=Math.min(...o.map(e=>e.ts)),b=Math.max(...o.map(e=>e.ts));return`<p class="muted" style="margin:10px 0 0;font-size:13px">Pagos con efectivo aparte, transferencia u otros medios ${fechaCorta(a)===fechaCorta(b)?'del '+fechaCorta(a):'del '+fechaCorta(a)+' al '+fechaCorta(b)}: <b>${fmt(c.egOtros)}</b> (${o.length} ${o.length===1?'pago':'pagos'}, el detalle está en Pagos / egresos). No se restan del cajón.</p>`})():''}</section>`
 :`<section class="card lock">🔒<div><b>Saldo de caja oculto</b><small>El total y el saldo final de caja solo los ve el titular del negocio.</small></div></section>`}
 ${vEgresos(c,dueno)}
-${dueno&&MOR?vPeya():''}
+${dueno&&VERPEYA()?vPeya():''}
 ${vTurno(dueno)}</section>
 </div></div>`;
 }
@@ -1880,11 +1881,11 @@ ${(()=>{const hoy=diaDe(Date.now()),G=new Map();S.egresos.slice().reverse().forE
     return`<div class="row pleg eg-dia" data-a="plegar" data-k="eg:${k}" aria-expanded="${ab}"><b>${flecha(ab)} ${etiquetaDia(L[0].ts||0)}</b><span>${L.length} ${L.length===1?'pago':'pagos'} · <b>${fmt(L.reduce((a,e)=>a+(+e.monto||0),0))}</b></span></div>${ab?rows:''}`}).join('')})()}
 ${S.egresos.length?`<div class="row"><b>Del cajón</b><b>${fmt(c.egCajaT)}</b></div><div class="row"><span>Con otra plata</span><span>${fmt(c.egOtros)}</span></div>`:''}</section>`}
 function vPeya(){const py=peyaPend(),tot=py.reduce((a,x)=>a+x.monto,0),ahora=Date.now(),ab=abierto('peya',false),venc=py.filter(x=>x.ts+DIA7<=ahora).reduce((a,x)=>a+x.monto,0);
-  return`<section class="card" id="c-peya"><h2 class="pleg" data-a="plegar" data-k="peya" aria-expanded="${ab}">${flecha(ab)} 🛵 PedidosYa · a cobrar <span class="pleg-tot">${fmt(tot)}</span></h2>
-<small class="muted" style="display:block;margin-bottom:6px">${py.length?`${py.length} ${py.length===1?'venta':'ventas'}${venc?` · <b class="badt">${fmt(venc)} ya tendría que haber entrado</b>`:''} · `:''}PedidosYa paga a los 7 días. No entra en el cajón.</small>
-${py.length?`<button class="small" data-a="peyaLiq">💰 Anotar lo que pagó PedidosYa</button>`:''}
-${ab?(py.length?py.map(x=>{const f=x.ts+DIA7,v=f<=ahora;return`<div class="row"><span>${esc(x.grupo||'Venta')} <small>vendido ${fechaCorta(x.ts)} · ${v?'<b class="badt">ya tendría que haber entrado</b>':'entra el '+fechaCorta(f)}${x.parcial?` · ya entraron ${fmt(x.parcial)}`:''}</small></span><span style="white-space:nowrap">${fmt(x.monto)} <button class="link" data-a="peyaOk" data-id="${esc(x.id)}">✓ entró</button></span></div>`}).join('')+`<div class="row big"><b>Total a cobrar</b><b>${fmt(tot)}</b></div>`:'<p class="muted">No hay ventas de PedidosYa pendientes de cobro.</p>'):''}
-${ab&&(S.peyaLiq||[]).length?`<h3 style="margin:12px 0 4px;font-size:15px">Pagos de PedidosYa anotados</h3>${S.peyaLiq.slice(-5).reverse().map(l=>`<div class="row"><span>${fechaCorta(l.ts)} <small>${esc(l.por||'')}${l.nota?' · '+esc(l.nota):''}</small></span><b>${fmt(l.monto)}</b></div>`).join('')}`:''}</section>`}
+  return`<section class="card" id="c-peya"><h2 class="pleg" data-a="plegar" data-k="peya" aria-expanded="${ab}">${flecha(ab)} 🛵 ${MOR?'PedidosYa':'Apps de delivery'} · a cobrar <span class="pleg-tot">${fmt(tot)}</span></h2>
+<small class="muted" style="display:block;margin-bottom:6px">${py.length?`${py.length} ${py.length===1?'venta':'ventas'}${venc?` · <b class="badt">${fmt(venc)} ya tendría que haber entrado</b>`:''} · `:''}${MOR?'PedidosYa paga':'La app paga'} a los 7 días, más o menos. No entra en el cajón.</small>
+${py.length?`<button class="small" data-a="peyaLiq">💰 Anotar lo que pagó ${PYN}</button>`:''}
+${ab?(py.length?py.map(x=>{const f=x.ts+DIA7,v=f<=ahora;return`<div class="row"><span>${esc(x.grupo||'Venta')} <small>vendido ${fechaCorta(x.ts)} · ${v?'<b class="badt">ya tendría que haber entrado</b>':'entra el '+fechaCorta(f)}${x.parcial?` · ya entraron ${fmt(x.parcial)}`:''}</small></span><span style="white-space:nowrap">${fmt(x.monto)} <button class="link" data-a="peyaOk" data-id="${esc(x.id)}">✓ entró</button></span></div>`}).join('')+`<div class="row big"><b>Total a cobrar</b><b>${fmt(tot)}</b></div>`:`<p class="muted">No hay ventas de ${PYN} pendientes de cobro.</p>`):''}
+${ab&&(S.peyaLiq||[]).length?`<h3 style="margin:12px 0 4px;font-size:15px">Pagos de ${PYN} anotados</h3>${S.peyaLiq.slice(-5).reverse().map(l=>`<div class="row"><span>${fechaCorta(l.ts)} <small>${esc(l.por||'')}${l.nota?' · '+esc(l.nota):''}</small></span><b>${fmt(l.monto)}</b></div>`).join('')}`:''}</section>`}
 function cobroModal(key){
   const peds=pedidosDeGrupo(key);if(!peds.length)return;
   const g=grupos().find(x=>x.key===key);
@@ -2274,7 +2275,7 @@ ${REP.per==='elegir'?`<form data-f="repFechas" class="inline" style="margin-bott
 <section class="card"><h2>Platos más vendidos</h2>${top.length?`<div class="tablewrap"><table><thead><tr><th>Plato</th><th class="n">Unidades</th><th class="n">Ventas</th><th class="n">% del total</th></tr></thead><tbody>${top.slice(0,25).map(x=>`<tr><td>${esc(x.nombre)}</td><td class="n">${x.cant}</td><td class="n">${fmt(x.v)}</td><td class="n">${Math.round(x.v/totP*100)}%</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Sin ventas en el período.</p>'}</section>`;
 }
 function excelPeriodo(R,titulo,nombre){
-  const MK=Object.keys(MEDIO),MN={efectivo:'Efectivo',mp:'Mercado Pago',tarjeta:'Tarjeta',transferencia:'Transferencia',pedidosya:'PedidosYa'};
+  const MK=Object.keys(MEDIO),MN={efectivo:'Efectivo',mp:'Mercado Pago',tarjeta:'Tarjeta',transferencia:'Transferencia',pedidosya:MOR?'PedidosYa':'Delivery'};
   const hora=t=>new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
   const resumen={nombre:'Resumen por día',anchos:[14,12,...MK.map(()=>14),14,12,12,14,10],filas:[['Fecha','Ventas',...MK.map(k=>MN[k]),'Total cobrado','Propinas','Descuentos','Gastos de caja','Tickets']]
     .concat(R.dias.map(d=>[d.dia,d.ventas,...MK.map(k=>d.medios[k]||0),d.cobrado,d.propinas,d.descuentos,d.egresos,d.tickets==null?'':d.tickets]))
@@ -2491,7 +2492,7 @@ const A={
   promo(){promoModal()},
   ofertas(){ofertasModal()},
   plegar(b){const k=b.dataset.k;const ab=b.getAttribute('aria-expanded')==='true';PLEG[k]=!ab;render()},
-  peyaLiq(){const tot=peyaPend().reduce((a,x)=>a+x.monto,0);modal(`<h2>💰 Anotar lo que pagó PedidosYa</h2><p class="muted" style="margin-top:0">Escribí lo que te depositó PedidosYa. Se descuenta de las ventas más viejas primero; si no alcanza para una, queda lo que falta.</p><form data-f="peyaLiq"><label>Monto que entró<input name="monto" inputmode="decimal" required placeholder="$"></label><label>Nota (opcional)<input name="nota" maxlength="60" placeholder="Ej: liquidación semana 1 al 7"></label><p class="muted">Pendiente ahora: <b>${fmt(tot)}</b></p><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Anotar</button></div></form>`)},
+  peyaLiq(){const tot=peyaPend().reduce((a,x)=>a+x.monto,0);modal(`<h2>💰 Anotar lo que pagó ${PYN}</h2><p class="muted" style="margin-top:0">Escribí lo que te depositó PedidosYa. Se descuenta de las ventas más viejas primero; si no alcanza para una, queda lo que falta.</p><form data-f="peyaLiq"><label>Monto que entró<input name="monto" inputmode="decimal" required placeholder="$"></label><label>Nota (opcional)<input name="nota" maxlength="60" placeholder="Ej: liquidación semana 1 al 7"></label><p class="muted">Pendiente ahora: <b>${fmt(tot)}</b></p><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Anotar</button></div></form>`)},
   saltar(b){const e=document.getElementById(b.dataset.id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
   ofertaPct(b){const sel=document.getElementById('of-plato'),o=sel&&sel.selectedOptions[0];if(!o||!o.value)return toast('Primero elegí el producto',1);const pr=+o.dataset.precio,v=Math.round(pr*(1-b.dataset.n/100)/100)*100;document.getElementById('of-precio').value=v},
   ofertaQuitar(b){const o=(S.ofertas||[]).find(x=>x.id===b.dataset.id);if(!o)return;S.ofertas=S.ofertas.filter(x=>x!==o);const p=plato(o.platoId);audit('Oferta del día',`Quitada · ${p?p.nombre:''} ${fmt(+o.precio)} · ${o.dia}`);save();render();ofertasModal()},
@@ -2603,7 +2604,7 @@ const A={
   anularCobroOk(b){const m=($('#motivo')||{}).value||'';if(m.trim().length<3)return toast('Escribí el motivo',1);const c=S.cobros.find(c=>c.id===b.dataset.id);if(!c)return;
     c.anulado=true;c.pedidos.forEach(id=>{const p=S.pedidos.find(p=>p.id===id);if(p)anular(p)});if(c.cliente&&c.puntos){moverPuntos(c.cliente,(c.puntos.usados||0)-(c.puntos.ganados||0),'Anulación de '+c.grupo,c.id)}audit('Anulación',`Cobro ${c.grupo} · ${m}`,c.total);save();closeModal();render()},
   egDe(b){const e=S.egresos.find(x=>x.id&&x.id===b.dataset.id)||S.egresos[+b.dataset.i];if(!e)return;modal(`<h2>¿De dónde salió la plata?</h2><p class="muted">${esc(e.concepto)} · ${fmt(e.monto)}</p><form data-f="egDeOk"><input type="hidden" name="id" value="${esc(e.id||'')}"><input type="hidden" name="i" value="${b.dataset.i}"><label>Pagado con<select name="de">${Object.entries(DEEG).map(([k,n])=>`<option value="${k}" ${k===egDe(e)?'selected':''}>${n}</option>`).join('')}</select></label><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Guardar</button></div></form>`)},
-  peyaOk(b){const id=b.dataset.id;const p=(S.peyaPend||[]).find(x=>x.id===id),c=S.cobros.find(x=>x.id===id),m=p?p.monto:c?c.pagos.pedidosya-(c.peyaParcial||0):0;if(p)S.peyaPend=S.peyaPend.filter(x=>x.id!==id);else if(c)c.peyaOk=true;else return;audit('PedidosYa cobrado',p?p.grupo:c.grupo,m);save();render();toast('Marcado como cobrado ✓')},
+  peyaOk(b){const id=b.dataset.id;const p=(S.peyaPend||[]).find(x=>x.id===id),c=S.cobros.find(x=>x.id===id),m=p?p.monto:c?c.pagos.pedidosya-(c.peyaParcial||0):0;if(p)S.peyaPend=S.peyaPend.filter(x=>x.id!==id);else if(c)c.peyaOk=true;else return;audit(MOR?'PedidosYa cobrado':'Delivery cobrado',p?p.grupo:c.grupo,m);save();render();toast('Marcado como cobrado ✓')},
   verCobro(b){const x=COBS_VIS[+b.dataset.i];if(!x)return;
     const peds=(x.pedidos||[]).map(id=>S.pedidos.find(p=>p.id===id)||(CAJAH.peds||{})[id]).filter(Boolean);
     const items=peds.flatMap(p=>(p.items||[]).map(it=>({...it,num:p.num})));
@@ -2730,7 +2731,7 @@ ${(d.egresos||[]).length?`<h3 style="margin:14px 0 6px">Gastos</h3>${d.egresos.m
       else{const h=JSON.parse(localStorage.getItem('taca-historial')||'[]');hid='l'+Date.now();h.push({id:hid,dia:S.dia,data:arch});localStorage.setItem('taca-historial',JSON.stringify(h.slice(-120)))}}
     catch(e){if(b){b.disabled=false;b.textContent='Cerrar el día'}return toast('No se pudo guardar el historial del día. Revisá internet y probá de nuevo: no se borró nada.',1)}
     S.cierres.push({id:uid(),ts:Date.now(),dia:S.dia,ventas:c.ventas,saldo:c.saldo,merma:c.costoMerma,resumen:resumenTxt(c),hid});
-    if(MOR)S.peyaPend=peyaPend();
+    S.peyaPend=peyaPend();
     S.pedidos=S.pedidos.filter(p=>!p.anulado&&!p.cobrado);S.cobros=[];S.mermas=[];S.egresos=[];S.audit=[];S.turnos=[];S.arqueo=null;S.apertura=20000;S.dia=hoy();save();closeModal();render();toast('Día cerrado ✓')},
   waQuick(b){waSend(b.dataset.q)},
   waReset(){S.wa={msgs:[],step:'inicio',draft:{},ultimo:null,tel:S.wa.tel};save();render()},
@@ -2808,7 +2809,7 @@ const F={
   peyaLiq(d){let m=pnum(d.monto);if(!(m>0))return toast('Escribí el monto',1);const tot=peyaPend().reduce((a,x)=>a+x.monto,0);if(m>tot+1)return toast(`Es más de lo pendiente (${fmt(tot)})`,1);const ent=m;
     for(const x of peyaPend()){if(m<=0)break;const usa=Math.min(m,x.monto);m-=usa;const p=(S.peyaPend||[]).find(y=>y.id===x.id),c=S.cobros.find(y=>y.id===x.id);
       if(usa>=x.monto){if(p)S.peyaPend=S.peyaPend.filter(y=>y!==p);else if(c){c.peyaOk=true;delete c.peyaParcial}}else{if(p)p.monto-=usa;else if(c)c.peyaParcial=(c.peyaParcial||0)+usa}}
-    S.peyaLiq=(S.peyaLiq||[]).concat({id:uid(),ts:Date.now(),monto:ent,nota:String(d.nota||'').trim().slice(0,60),por:yo()});audit('PedidosYa cobrado',`Pago anotado${d.nota?' · '+d.nota:''}`,ent);closeModal();save();render();toast(`Anotado ${fmt(ent)} ✓`)},
+    S.peyaLiq=(S.peyaLiq||[]).concat({id:uid(),ts:Date.now(),monto:ent,nota:String(d.nota||'').trim().slice(0,60),por:yo()});audit(MOR?'PedidosYa cobrado':'Delivery cobrado',`Pago anotado${d.nota?' · '+d.nota:''}`,ent);closeModal();save();render();toast(`Anotado ${fmt(ent)} ✓`)},
   ofertaNueva(d){const p=plato(d.platoId),v=pnum(d.precio);if(!p)return toast('Elegí el producto',1);if(!(v>0))return toast('Escribí el precio de oferta',1);if(v>=p.precio)return toast(`La oferta tiene que ser menos que ${fmt(p.precio)}`,1);
     const h=fechaISO();S.ofertas=(S.ofertas||[]).filter(o=>o.dia>=h&&!(o.platoId===p.id&&o.dia===d.dia));S.ofertas.push({id:uid(),platoId:p.id,precio:v,dia:d.dia,nota:String(d.nota||'').trim().slice(0,40),ts:Date.now()});
     audit('Oferta del día',`${p.nombre}: ${fmt(p.precio)} → ${fmt(v)} · ${d.dia===h?'hoy':'mañana'}`);save();render();ofertasModal();toast('Oferta cargada ✓')},
@@ -3223,6 +3224,7 @@ function avisosStock(){try{if(!rol||clienteMode||pantallaMode||!S.platos)return;
 function vAvisosStock(){const sop='Notification' in window,perm=sop?Notification.permission:'no',on=ls('taca-avisos-stock')!=='off';
   return`<section class="card"><h2>Avisos de stock</h2><p class="muted" style="margin-top:0">Cuando un plato se agota o un insumo baja de su mínimo, aparece un aviso en pantalla${sop?' y, si lo activás, una notificación en este equipo, aunque ta-ca esté cerrado':''}.</p>
 ${!sop?'<p class="muted" style="font-size:14px">Este navegador no permite notificaciones: vas a ver el aviso dentro de ta-ca.</p>':perm==='granted'?`<div class="row"><span>Notificaciones en este equipo</span><label class="sw-l"><input type="checkbox" data-a="avisosToggle" ${on?'checked':''}> ${on?'Activadas':'Pausadas'}</label></div>`:perm==='denied'?'<p class="muted" style="font-size:14px">Las notificaciones están bloqueadas en este navegador. Habilitalas desde el candado de la barra de direcciones.</p>':'<div class="btns"><button class="primary" data-a="avisosPedir">Activar notificaciones en este equipo</button></div>'}
+${!MOR&&rol==='dueno'&&perm==='granted'?`<div class="row"><span>Avisarme cada venta cobrada<br><small class="muted">Llega a los equipos con notificaciones activadas</small></span><label class="sw-l"><input type="checkbox" data-a="avisoVentasToggle" ${S.avisoVentas?'checked':''}> ${S.avisoVentas?'Sí':'No'}</label></div>`:''}
 ${perm==='granted'&&on&&enNube()&&!modoDemo()?'<div class="btns"><button class="small" data-a="avisosProbar">Mandar un aviso de prueba</button></div>':''}
 ${esIOS()&&!esApp()?'<p class="chip warn" style="white-space:normal;margin-top:10px">En iPhone, para recibir avisos con ta-ca cerrado, primero instalala: botón Compartir › Agregar a inicio, y abrila desde ese ícono.</p>':''}
 <p class="muted" style="font-size:13px;margin:10px 0 0">El mínimo de cada insumo lo cambiás en Stock y compras › + Compra. Con los avisos activados te llegan aunque ta-ca esté cerrado.</p></section>`}
@@ -3254,6 +3256,7 @@ const AV_ACC={
     else toast('No apareció el permiso. Si estás en el celular, instalá ta-ca (menú ⋮ › Instalar app) y probá desde ese ícono',1);
     render()},
   async avisosProbar(){try{await pushActivar(true);const r=await NB.push({accion:'prueba',local:LID});toast(r.enviados?`Mandamos un aviso de prueba a ${r.enviados} equipo${r.enviados===1?'':'s'}`:'No hay equipos con avisos activados',r.enviados?0:1)}catch(e){toast(e.message,1)}},
+  avisoVentasToggle(b){S.avisoVentas=b.checked;save();render()},
   async avisosToggle(b){ls('taca-avisos-stock',b.checked?'on':'off');if(b.checked)await pushActivar();else await pushDesactivar();render()}
 };
 Object.assign(A,FAC_ACC,AV_ACC);
