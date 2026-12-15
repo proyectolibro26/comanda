@@ -487,6 +487,7 @@ html[data-marca=mor] nav button.on .b{background:var(--sobre);color:var(--marca)
 #nuevaver{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:200;border-radius:99px;padding:12px 20px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-weight:700;max-width:92vw}
 [id^="c-"]{scroll-margin-top:72px}.caja-salto{display:none;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.caja-salto .chip{flex:none;min-height:38px;padding:8px 14px;font-size:14px;border:1px solid var(--line);background:var(--card);cursor:pointer}.caja-salto{display:flex}.pleg{cursor:pointer;user-select:none}.pleg-f{display:inline-block;width:1em;color:var(--acc)}.pleg-tot{float:right;color:var(--acc)}.eg-dia{padding:10px 4px;border-top:1px solid var(--line2);margin-top:4px}.eg-dia:hover,tr.dia.pleg:hover td{background:var(--soft)}
 .mg-modo{display:flex;gap:8px;margin:0 0 10px}.mg-modo button{flex:1;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px;font-weight:700;opacity:1}.mg-modo button.on{background:var(--grad);color:var(--sobre);border-color:transparent}
+.rp-aviso{background:#FFF4D6;color:#7A5200;border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14px}.rp-lista{display:grid;gap:8px}.rp-it{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.rp-edades{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.rp-dia{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--line2)}.rp-dia small{color:var(--muted)}
 .btn-of{background:#FDE7C8;border-color:#F2C27B;color:#8A4B00;font-weight:700}.chip.ofc{background:#FDE7C8;color:#8A4B00}.ofstrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.ofstrip s{opacity:.6;font-weight:400}
 .nav-ban{position:relative;display:block;width:100%;text-align:left;border:0;padding:0;margin:14px 0 4px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#2E6B4F 0%,#163D2C 70%);color:#fff;min-height:132px;box-shadow:0 8px 22px rgba(22,61,44,.25)}
 .cl .nav-ban svg{fill:initial;stroke:none;stroke-width:initial}.cl .nav-ban .nav-orn{position:absolute;right:0;top:0;width:72%;height:100%;pointer-events:none}.cl .nav-ban .nav-gorro{position:absolute;left:-6px;top:-10px;width:78px;height:66px;transform:rotate(-14deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
@@ -1417,6 +1418,29 @@ function vMenu(){return`<div class="ptitle"><div><h1>Vista cliente</h1><small>As
 <label style="width:160px;margin:0">Simular mesa<select data-set="mesaSim">${Array.from({length:S.mesas},(_,i)=>`<option value="${i+1}" ${C.mesa===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>${vCliente('preview')}`}
 /* MÖR: venta rápida de mostrador */
 let VCAT='';const BUSCA={vender:'',carta:'',prod:''};
+/* Producción por tandas: cada vez que se anota producción queda una tanda con fecha. Lo que se vende sale primero de lo más viejo,
+   así que lo que hay en stock es lo de las tandas más nuevas. Lo que había antes de anotar tandas queda "sin fecha". */
+function edadStock(i){const L=(i.lotes||[]).slice().sort((a,b)=>b.ts-a.ts);let resta=Math.max(0,Math.floor(+i.stock||0));const out=[];
+  for(const l of L){if(resta<=0)break;const n=Math.min(resta,l.n);out.push({ts:l.ts,n});resta-=n}return{partes:out,sinFecha:resta}}
+function lotesVivos(i){if(!i.lotes)return;const e=edadStock(i),ts=new Set(e.partes.map(x=>x.ts));i.lotes=i.lotes.filter(l=>ts.has(l.ts)).map(l=>{const x=e.partes.find(y=>y.ts===l.ts);return Object.assign({},l,{n:x.n})})}
+const diasDesde=ts=>{const a=new Date(ts),h=new Date();a.setHours(0,0,0,0);h.setHours(0,0,0,0);return Math.round((h-a)/864e5)};
+const edadTxt=d=>d<=0?'de hoy':d===1?'de ayer':`de hace ${d} días`;
+const edadCls=d=>d>=3?'bad':d>=2?'warn':'ok';
+function resumenProdModal(){const vistos=new Set(),ins=[];activos().forEach(p=>{const st=stockDe(p);if(st&&!vistos.has(st.id)){vistos.add(st.id);ins.push(st)}});
+  const hoy=fechaISO(),dias=new Map();
+  /* lo producido por día sale del historial (no se pierde aunque se venda) */
+  (S.audit||[]).filter(a=>a.accion==='Producción'&&Date.now()-a.ts<8*864e5).forEach(a=>{const k=fechaISO(new Date(a.ts));if(!dias.has(k))dias.set(k,[]);dias.get(k).push(a)});
+  const hoyL=dias.get(hoy)||[];
+  const filas=ins.filter(i=>(+i.stock||0)>0).map(i=>{const e=edadStock(i),vieja=e.partes.length?diasDesde(e.partes[e.partes.length-1].ts):null;return{i,e,vieja}})
+    .sort((a,b)=>(b.vieja??-1)-(a.vieja??-1)||a.i.nombre.localeCompare(b.i.nombre));
+  const viejos=filas.filter(f=>f.vieja>=2);
+  modal(`<h2>📋 Resumen de producción</h2>
+<h3 style="margin:6px 0">Hoy se hizo</h3>${hoyL.length?hoyL.map(a=>`<div class="row"><span>${esc(a.detalle)}</span><small class="muted">${hm(a.ts)}${a.por?' · '+esc(a.por):''}</small></div>`).join(''):'<p class="muted">Todavía no se anotó producción hoy.</p>'}
+<h3 style="margin:14px 0 6px">Lo que hay y hace cuánto se hizo</h3>${viejos.length?`<p class="rp-aviso">⚠️ ${viejos.length} ${viejos.length===1?'producto tiene':'productos tienen'} cosas de hace 2 días o más: conviene venderlas primero</p>`:''}
+${filas.length?`<div class="rp-lista">${filas.map(({i,e})=>`<div class="rp-it"><div class="row"><b>${esc(i.nombre)}</b><b>${r3(i.stock)}</b></div><div class="rp-edades">${(()=>{const g=new Map();e.partes.forEach(x=>{const d=diasDesde(x.ts);g.set(d,(g.get(d)||0)+x.n)});return[...g].map(([d,n])=>`<span class="chip ${edadCls(d)}">${n} ${edadTxt(d)}</span>`).join('')})()}${e.sinFecha?`<span class="chip">${e.sinFecha} sin fecha</span>`:''}</div></div>`).join('')}</div>`:'<p class="muted">No hay stock de productos elaborados.</p>'}
+<p class="muted" style="font-size:13px">Lo que se vende sale primero de lo más viejo. "Sin fecha" es lo que estaba cargado antes de anotar producción con este resumen.</p>
+<h3 style="margin:14px 0 6px">Últimos días</h3>${[...dias].filter(([k])=>k!==hoy).sort((a,b)=>b[0].localeCompare(a[0])).map(([k,L])=>`<div class="rp-dia"><b>${etiquetaDia(L[0].ts)}</b><small>${L.map(a=>esc(a.detalle)).join(' · ')}</small></div>`).join('')||'<p class="muted">Sin producción anotada en los días anteriores.</p>'}
+<div class="btns"><button class="ghost" data-a="close">Cerrar</button><button class="primary" data-a="produccion">+ Anotar producción</button></div>`)}
 function stockDe(p){const e=Object.keys(p.receta||{});return e.length===1&&insumo(e[0])&&insumo(e[0]).u==='u'?insumo(e[0]):null}
 /* texto del stock en la tarjeta de Vender: unidades sueltas, packs (x6, x12) y surtidos */
 function stockTxt(p){const st=stockDe(p);
@@ -1483,7 +1507,7 @@ function vVender(){
   const n=C.cart.reduce((a,l)=>a+l.cant,0),tot=C.cart.reduce((a,l)=>a+lineInfo(l).precio*l.cant,0);
   const enCarro=id=>C.cart.filter(l=>l.id===id).reduce((a,l)=>a+l.cant,0);
   const hoyV=vendidoHoy();
-  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>'}${MOR||activos().some(stockDe)?'<button class="ghost" data-a="produccion">+ Producción del día</button>':''}</div></div>
+  return`<div class="ptitle"><div><h1>Vender</h1><small>${S.turno?`<span class="chip ok">Caja abierta</span> ${esc(S.turno.cajera)} desde las ${hm(S.turno.inicio)} · vendido hoy ${fmt(hoyV)} · <button class="link" data-a="cerrarTurno">Cerrar caja</button>`:'<span class="chip warn">Caja cerrada</span>'}</small></div><div class="btns" style="margin:0"><label class="btn-like btn-ia"><input type="file" data-iafile="factura" accept="image/*,application/pdf" multiple hidden>${ico('ia')}Boleta o pago con IA</label><button class="ghost" data-a="promo">🎁 Promoción</button>${'<button class="btn-of" data-a="ofertas">🏷 Ofertas del día</button>'}${MOR||activos().some(stockDe)?'<button class="ghost" data-a="produccion">+ Producción del día</button><button class="ghost" data-a="resumenProd">📋 Resumen de producción</button>':''}</div></div>
 ${S.turno?'':`<div class="card" style="border-color:var(--marca)"><div class="row"><span><b>Primero abrí la caja</b><br><small class="muted">Contás el efectivo con el que arranca el cajón y empezás a vender.</small></span><button class="primary" data-a="abrirCaja">Abrir caja</button></div></div>`}
 ${bandejaApp()}${ofertasStrip()}
 <div class="vend"><div>
@@ -2530,6 +2554,7 @@ const A={
     if(ped.error)return toast(ped.error,1);
     const promos=[...new Map(C.cart.filter(l=>l.promo).map(l=>[l.promo.id,l.promo])).values()];promos.forEach(pr=>audit('Promoción',`#${ped.num} ${pr.nombre}: ${fmt(pr.lista)} → ${fmt(pr.precio)}`,pr.lista-pr.precio));
     ped.items.filter(it=>it.precioLista!=null&&!String(it.precioMotivo||'').startsWith('Promo: ')).forEach(it=>audit('Precio cambiado',`#${ped.num} ${it.cant}× ${it.nombre}: ${fmt(it.precioLista)} → ${fmt(it.precio)}${it.precioMotivo?' · '+it.precioMotivo:''}`,(it.precioLista-it.precio)*it.cant));ped.estado='entregado';C.cart=[];save();CB=null;render();cobroModal('p'+ped.num)},
+  resumenProd(){resumenProdModal()},
   produccion(){/* una fila por stock: los packs (x6, x12) usan el mismo stock que la unidad, así que no se repiten (antes el campo repetido pisaba lo cargado) */
     const vistos=new Set(),ins=[];activos().forEach(p=>{const st=stockDe(p);if(st&&!vistos.has(st.id)){vistos.add(st.id);ins.push(st)}});
     modal(`<h2>Producción del día</h2><p class="muted" style="margin-top:0">Anotá cuántas unidades salieron del horno. Se suman al stock de cada producto (los packs x6 y x12 y los surtidos salen de estas mismas unidades).</p>${BUSCA.prod='',buscarHTML('prod','Buscar producto…')}<p class="muted" data-bvacio="prod" hidden>No hay productos con ese nombre.</p><form data-f="produccionOk"><div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${ins.map(st=>`<label class="row" style="gap:10px" data-bq="prod" data-q="${esc(norm(st.nombre))}"><span style="flex:1">${esc(st.nombre)}<br><small class="muted">Hay ${r3(st.stock)}</small></span><input name="${st.id}" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:90px"></label>`).join('')}</div><div class="btns"><button type="button" class="ghost" data-a="close">Cancelar</button><button class="primary">Sumar al stock</button></div></form>`)},
@@ -2901,7 +2926,7 @@ const F={
     /* una línea con precio propio no se junta con otras del mismo producto al tocar el producto de nuevo */
     closeModal();render()},
   async cliPuntos(d){CLOF.cargando=true;render();try{CLOF.pts=await fetch('/api/mor?a=puntos&local='+encodeURIComponent(CLID)+'&tel='+encodeURIComponent(d.tel)).then(x=>x.json())}catch(e){CLOF.pts={error:'Sin conexión. Probá de nuevo.'}}CLOF.cargando=false;render()},
-  produccionOk(d){let n=0;const det=[];for(const [k,v] of Object.entries(d)){const q=Math.floor(+v||0);const i=insumo(k);if(i&&q>0){i.stock=r3(i.stock+q);n+=q;det.push(`${q} ${i.nombre}`)}}
+  produccionOk(d){let n=0;const det=[],ts=Date.now();for(const [k,v] of Object.entries(d)){const q=Math.floor(+v||0);const i=insumo(k);if(i&&q>0){lotesVivos(i);i.stock=r3(i.stock+q);(i.lotes=i.lotes||[]).push({ts,n:q,por:yo()});n+=q;det.push(`${q} ${i.nombre}`)}}
     closeModal();if(!n)return;audit('Producción',det.join(', '));save();render();toast(`Sumaste ${n} unidades al stock ✓`)},
   abrirTurno(d){const m=pnum(d.monto);if(!(m>=0))return toast('Monto inválido',1);if(!S.turnos.length&&!S.cobros.length)S.apertura=m;S.turno={id:uid(),cajera:yo(),apertura:m,inicio:Date.now()};audit('Apertura de caja',yo(),m);closeModal();save();render();toast('Caja abierta ✓')},
   cerrarTurno(d){const m=pnum(d.monto);if(!(m>=0)||String(d.monto).trim()==='')return toast('Cargá el efectivo contado',1);const t=cerrarTurnoCon(m);save();closeModal();render();toast(rol==='dueno'&&t.diferencia?`Caja cerrada · ${t.diferencia>0?'sobran':'faltan'} ${fmt(Math.abs(t.diferencia))}`:rol==='dueno'?'Caja cerrada ✓ · Si terminó el día, cerralo en Cierre':'Caja cerrada ✓')},
