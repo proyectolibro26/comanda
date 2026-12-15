@@ -82,6 +82,7 @@ function carta(S) {
       const hay = o.gustos.reduce((a, g) => a + g.stock, 0);
       o.quedan = o.total ? Math.floor(hay / o.total) : 0;
       if (o.bebidas.length) o.quedan = Math.min(o.quedan, o.bebidas.reduce((a, b) => a + b.stock, 0));
+      for (const [k, c] of Object.entries(p.fijos || {})) { const i = S.insumos.find(x => x.id === k); o.quedan = Math.min(o.quedan, i && c > 0 ? Math.floor((+i.stock || 0) / c + 1e-6) : 0); }
     }
     return o;
   });

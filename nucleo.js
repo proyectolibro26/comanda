@@ -13,11 +13,13 @@ const insumo=id=>S.insumos.find(i=>i.id===id);
 const CAT_PRIM=['Tortas','Sánguches de miga'];
 function ordenCat(L){const r=c=>{const i=CAT_PRIM.indexOf(c);return i<0?99:i};return L.map((p,i)=>[p,i]).sort((a,b)=>r(a[0].cat)-r(b[0].cat)||a[1]-b[1]).map(x=>x[0])}
 const activos=()=>ordenCat(S.platos.filter(p=>p.activo!==false));
-const disp=p=>{const e=Object.entries(p.receta);if(!e.length)return 999;return Math.max(0,Math.floor(Math.min(...e.map(([i,c])=>insumo(i)?insumo(i).stock/c:0))+1e-6))};
+const disp=p=>{const e=Object.entries({...p.receta,...(p.fijos||{})}).filter(([,c])=>c>0);if(!e.length)return 999;return Math.max(0,Math.floor(Math.min(...e.map(([i,c])=>insumo(i)?insumo(i).stock/c:0))+1e-6))};
 function lineInfo(l){
   const p=plato(l.id),mods=(l.mods||[]).map(m=>p.mods.find(x=>x.id===m)).filter(Boolean);
   /* l.rec: armado elegido al vender un surtido (ej. docena de sánguches surtidos): reemplaza la receta del plato */
   const receta={...(l.rec&&Object.keys(l.rec).length?l.rec:p.receta)};
+  /* p.fijos: lo que va siempre en un combo además de lo que se elige (ej. desayuno: vaso, café y leche + la porción elegida) */
+  Object.entries(p.fijos||{}).forEach(([i,c])=>receta[i]=r3((receta[i]||0)+c));
   mods.forEach(m=>{if(!m.ins||m.tipo==='nota')return;if(m.tipo==='quita')delete receta[m.ins];else receta[m.ins]=r3((receta[m.ins]||0)+m.cant)});
   const detalle=l.rec?Object.entries(l.rec).filter(([,c])=>c>0).map(([i,c])=>`${c} ${insumo(i)?insumo(i).nombre:i}`):[];
   const of=ofertaHoy(p),lista=(of?+of.precio:p.precio)+mods.reduce((a,m)=>a+(+m.precio||0),0);
